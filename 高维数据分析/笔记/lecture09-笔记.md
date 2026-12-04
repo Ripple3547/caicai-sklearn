@@ -166,6 +166,10 @@ $$
    2. M-步骤：以 (13) 计算 $\widehat b^{(m+1)},\widehat A^{(m+1)},\widehat\Omega^{(m+1)}$。
    3. 若满足某种收敛标准，停止并输出 $\widehat b^{(m+1)},\widehat A^{(m+1)},\widehat\Omega^{(m+1)}$。
 
+> [!note] 延伸阅读：EM 的全局视角
+>
+> 上面的 (10)–(13) 只说明了"算什么"，没有说明"为什么这样交替一定有效"。完整推导见 [[高维数据分析/笔记/lecture09-补充-EM的全局视角]]：把 EM 看成对 $(\text{隐变量后验 }q,\ \text{参数 }\theta)$ 的坐标上升，由恒等式 $\ell_X=\mathrm{ELBO}+\mathrm{KL}$ 得到"在当前点造相切下界、再爬到下界顶点"的 MM 解释，并由此推出单调性、识别性与线性收敛。
+
 > [!example] 例：利率期限结构数据
 >
 > 配套程序 `treasury.R` 读取 `daily-treasury-rates.csv`，对 9 个期限的利率作 `prcomp(scale(rates))`，并把前三个主成分得分分别与利率均值、10 年期与 2 年期之差、以及由 10 年期与 6 月期均值减去 5 年期得到的曲率画在同一坐标系中；因子分析部分调用 `factanal(rates, 3, scores = "Bartlett")` 拟合 3 个因子。
