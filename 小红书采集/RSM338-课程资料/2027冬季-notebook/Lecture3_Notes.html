@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-CA" xml:lang="en-CA"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Kevin Mott">
+
+<title>Lecture 3: Clustering – RSM338: Applications of Machine Learning in Finance</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../favicon.ico" rel="icon">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5c1318cf63eba56dbef7ba16bc7d56f5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-be7e9364cd215bc2dbbfbcd88c446654.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../course-site.css">
+<link rel="stylesheet" href="rsm338-notes.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">RSM338</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Current course</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../archives.html"> 
+<span class="menu-text">Course archives</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://kevinpmott.com"> 
+<span class="menu-text">Kevin Mott</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#can-stock-behaviour-recover-sectors" id="toc-can-stock-behaviour-recover-sectors" class="nav-link" data-scroll-target="#can-stock-behaviour-recover-sectors"><span class="header-section-number">2</span> Can Stock Behaviour Recover Sectors?</a>
+  <ul class="collapse">
+  <li><a href="#build-one-row-per-stock" id="toc-build-one-row-per-stock" class="nav-link" data-scroll-target="#build-one-row-per-stock"><span class="header-section-number">2.1</span> Build one row per stock</a></li>
+  <li><a href="#fit-two-groups-and-open-the-labels" id="toc-fit-two-groups-and-open-the-labels" class="nav-link" data-scroll-target="#fit-two-groups-and-open-the-labels"><span class="header-section-number">2.2</span> Fit two groups and open the labels</a></li>
+  </ul></li>
+  <li><a href="#group-countries-by-investment-risk" id="toc-group-countries-by-investment-risk" class="nav-link" data-scroll-target="#group-countries-by-investment-risk"><span class="header-section-number">3</span> Group Countries by Investment Risk</a></li>
+  <li><a href="#put-the-indicators-on-a-common-scale" id="toc-put-the-indicators-on-a-common-scale" class="nav-link" data-scroll-target="#put-the-indicators-on-a-common-scale"><span class="header-section-number">4</span> Put the Indicators on a Common Scale</a>
+  <ul class="collapse">
+  <li><a href="#what-should-count-as-a-large-gap" id="toc-what-should-count-as-a-large-gap" class="nav-link" data-scroll-target="#what-should-count-as-a-large-gap"><span class="header-section-number">4.1</span> What should count as a large gap?</a></li>
+  <li><a href="#give-the-indicators-a-common-unit" id="toc-give-the-indicators-a-common-unit" class="nav-link" data-scroll-target="#give-the-indicators-a-common-unit"><span class="header-section-number">4.2</span> Give the indicators a common unit</a></li>
+  <li><a href="#do-the-peers-change" id="toc-do-the-peers-change" class="nav-link" data-scroll-target="#do-the-peers-change"><span class="header-section-number">4.3</span> Do the peers change?</a></li>
+  <li><a href="#measuring-similarity-with-distance" id="toc-measuring-similarity-with-distance" class="nav-link" data-scroll-target="#measuring-similarity-with-distance"><span class="header-section-number">4.4</span> Measuring similarity with distance</a></li>
+  </ul></li>
+  <li><a href="#how-k-means-finds-the-groups" id="toc-how-k-means-finds-the-groups" class="nav-link" data-scroll-target="#how-k-means-finds-the-groups"><span class="header-section-number">5</span> How K-Means Finds the Groups</a>
+  <ul class="collapse">
+  <li><a href="#one-distance-then-all-the-distances" id="toc-one-distance-then-all-the-distances" class="nav-link" data-scroll-target="#one-distance-then-all-the-distances"><span class="header-section-number">5.1</span> One distance, then all the distances</a></li>
+  <li><a href="#assign-update-and-repeat" id="toc-assign-update-and-repeat" class="nav-link" data-scroll-target="#assign-update-and-repeat"><span class="header-section-number">5.2</span> Assign, update and repeat</a></li>
+  </ul></li>
+  <li><a href="#how-many-groups-should-we-use" id="toc-how-many-groups-should-we-use" class="nav-link" data-scroll-target="#how-many-groups-should-we-use"><span class="header-section-number">6</span> How Many Groups Should We Use?</a></li>
+  <li><a href="#hierarchical-clustering" id="toc-hierarchical-clustering" class="nav-link" data-scroll-target="#hierarchical-clustering"><span class="header-section-number">7</span> Hierarchical Clustering</a>
+  <ul class="collapse">
+  <li><a href="#how-much-does-a-merge-cost" id="toc-how-much-does-a-merge-cost" class="nav-link" data-scroll-target="#how-much-does-a-merge-cost"><span class="header-section-number">7.1</span> How much does a merge cost?</a></li>
+  <li><a href="#read-and-cut-the-tree" id="toc-read-and-cut-the-tree" class="nav-link" data-scroll-target="#read-and-cut-the-tree"><span class="header-section-number">7.2</span> Read and cut the tree</a></li>
+  </ul></li>
+  <li><a href="#what-should-the-investment-team-take-away" id="toc-what-should-the-investment-team-take-away" class="nav-link" data-scroll-target="#what-should-the-investment-team-take-away"><span class="header-section-number">8</span> What Should the Investment Team Take Away?</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">9</span> Summary</a></li>
+  <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources"><span class="header-section-number">10</span> Data Sources</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="Lecture3_Notes.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lecture 3: Clustering</h1>
+<p class="subtitle lead">RSM338: Applications of Machine Learning in Finance <span class="note-term">Winter 2027</span></p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Kevin Mott </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
+<p>Suppose we’re putting together a list of peers for Microsoft. It sells software and cloud services, so we might start with other technology companies. Duke Energy is an electric utility. It supplies electricity to homes and businesses at rates approved by state regulators. The businesses are quite different. If we group stocks by the way their prices move, will Microsoft and Duke Energy end up in different groups too? <a href="https://illumination.duke-energy.com/articles/how-is-electricity-priced-duke-energy-explains">Duke Energy on how electric rates are set</a></p>
+<p>Last lecture we focused on <strong>supervised learning</strong>. We had a target <span class="math inline">\(y\)</span>, Apple’s return, and features <span class="math inline">\(\mathbf x\)</span> that we used to fit it. Here we have a row of features for each stock and want to find groups in the data. That’s <strong>unsupervised learning</strong>. We’ll use <strong>clustering</strong> to group the stocks and see how those groups compare with business sectors. Then we’ll use the same method to find country peers for an investment team.</p>
+</section>
+<section id="can-stock-behaviour-recover-sectors" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Can Stock Behaviour Recover Sectors?</h1>
+<section id="build-one-row-per-stock" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="build-one-row-per-stock"><span class="header-section-number">2.1</span> Build one row per stock</h2>
+<p>The price file contains 1,003 U.S. trading dates from January 3, 2022 through December 31, 2025. The columns are daily U.S. dollar prices adjusted for splits and distributions. We have 18 stocks and SPY, an ETF tracking the S&amp;P 500. SPY gives us the market return for each date. Taking changes leaves 1,002 daily returns.</p>
+<p>To cluster objects, we need to describe them numerically. Our objects here are stocks. We’ll use average return, volatility and beta as the <strong>features</strong>. We calculate all three from daily returns and put them into one row per stock.</p>
+<p>For the first two, start with the mean and sample volatility from Lecture 1. Multiply the daily mean by 252, the conventional number of trading days in a year, for an annualized arithmetic average. Multiply daily volatility by <span class="math inline">\(\sqrt{252}\)</span>, the usual annualization when daily variances add. For the third, use the slope from Lecture 2. In a regression with an intercept, the slope is the stock’s covariance with SPY divided by SPY’s variance. <code>returns.cov()['SPY']</code> gives us the covariance of each stock with SPY in one column.</p>
+<div id="0123620c" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>prices <span class="op">=</span> pd.read_csv(<span class="st">'../Data/lecture3_adjusted_prices.csv'</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                     parse_dates<span class="op">=</span>[<span class="st">'Date'</span>], index_col<span class="op">=</span><span class="st">'Date'</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>returns <span class="op">=</span> prices.pct_change(fill_method<span class="op">=</span><span class="va">None</span>).dropna()</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>stocks <span class="op">=</span> returns.drop(columns<span class="op">=</span><span class="st">'SPY'</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>beta <span class="op">=</span> returns.cov()[<span class="st">'SPY'</span>] <span class="op">/</span> returns[<span class="st">'SPY'</span>].var()</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Return (%)'</span>: stocks.mean() <span class="op">*</span> <span class="dv">252</span> <span class="op">*</span> <span class="dv">100</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Volatility (%)'</span>: stocks.std() <span class="op">*</span> np.sqrt(<span class="dv">252</span>) <span class="op">*</span> <span class="dv">100</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Beta'</span>: beta.drop(<span class="st">'SPY'</span>),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>features.loc[[<span class="st">'MSFT'</span>, <span class="st">'DUK'</span>, <span class="st">'AAPL'</span>, <span class="st">'NVDA'</span>]].<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Return (%)</th>
+<th data-quarto-table-cell-role="th">Volatility (%)</th>
+<th data-quarto-table-cell-role="th">Beta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">MSFT</th>
+<td>13.66</td>
+<td>26.78</td>
+<td>1.14</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DUK</th>
+<td>8.77</td>
+<td>18.36</td>
+<td>0.24</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">AAPL</th>
+<td>14.66</td>
+<td>28.52</td>
+<td>1.22</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">NVDA</th>
+<td>60.30</td>
+<td>53.89</td>
+<td>2.14</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Microsoft’s beta is 1.14 and Duke Energy’s is 0.24. Their annualized volatilities are 26.78% and 18.36%. On both measures Microsoft looks closer to Apple. Now compare those differences with the gap between Microsoft and Nvidia, whose beta is 2.14 and whose annualized volatility is 53.89%. Would the groups line up neatly with the sectors?</p>
+</section>
+<section id="fit-two-groups-and-open-the-labels" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="fit-two-groups-and-open-the-labels"><span class="header-section-number">2.2</span> Fit two groups and open the labels</h2>
+<p>Let’s apply <strong>K-means</strong> to the three features. We choose <span class="math inline">\(K=2\)</span> because we picked stocks from two sectors. K-means uses the mean of each group as its representative point and assigns each stock to the nearest representative. Beta, return and volatility come in different units, so use <code>StandardScaler</code> to put the columns on a comparable scale before fitting.</p>
+<div id="63ffd481" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>stock_z <span class="op">=</span> StandardScaler().fit_transform(features)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>stock_model <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">2</span>, n_init<span class="op">=</span><span class="dv">20</span>, random_state<span class="op">=</span><span class="dv">338</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>stock_groups <span class="op">=</span> stock_model.fit_predict(stock_z)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>stock_result <span class="op">=</span> features.copy()</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>stock_result[<span class="st">'Cluster'</span>] <span class="op">=</span> stock_groups</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>stock_result.loc[[<span class="st">'MSFT'</span>, <span class="st">'DUK'</span>, <span class="st">'AAPL'</span>, <span class="st">'NVDA'</span>]].<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Return (%)</th>
+<th data-quarto-table-cell-role="th">Volatility (%)</th>
+<th data-quarto-table-cell-role="th">Beta</th>
+<th data-quarto-table-cell-role="th">Cluster</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">MSFT</th>
+<td>13.66</td>
+<td>26.78</td>
+<td>1.14</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DUK</th>
+<td>8.77</td>
+<td>18.36</td>
+<td>0.24</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">AAPL</th>
+<td>14.66</td>
+<td>28.52</td>
+<td>1.22</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">NVDA</th>
+<td>60.30</td>
+<td>53.89</td>
+<td>2.14</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><code>fit_predict</code> estimates the representative rows and gives one group assignment per stock. The model tries 20 starting arrangements and retains the fit with the lowest total squared distance. The seed lets us reproduce the starts. Group numbers 0 and 1 are names. Swapping those names leaves the partition, or division into groups, intact.</p>
+<p>Did K-means discover the sector groupings on its own? Let’s compare. We selected ten Utilities stocks and eight Information Technology stocks. <code>pd.crosstab</code> counts the stocks by sector and fitted group.</p>
+<div id="d2587f1e" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>utilities <span class="op">=</span> [<span class="st">'NEE'</span>, <span class="st">'DUK'</span>, <span class="st">'SO'</span>, <span class="st">'D'</span>, <span class="st">'AEP'</span>, <span class="st">'EXC'</span>, <span class="st">'SRE'</span>, <span class="st">'XEL'</span>, <span class="st">'PEG'</span>, <span class="st">'WEC'</span>]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>technology <span class="op">=</span> [<span class="st">'AAPL'</span>, <span class="st">'MSFT'</span>, <span class="st">'NVDA'</span>, <span class="st">'AVGO'</span>, <span class="st">'AMD'</span>, <span class="st">'CRM'</span>, <span class="st">'ADBE'</span>, <span class="st">'NOW'</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>stock_result.loc[utilities, <span class="st">'Sector'</span>] <span class="op">=</span> <span class="st">'Utilities'</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>stock_result.loc[technology, <span class="st">'Sector'</span>] <span class="op">=</span> <span class="st">'Information Technology'</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>pd.crosstab(stock_result[<span class="st">'Sector'</span>], stock_result[<span class="st">'Cluster'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Cluster</th>
+<th data-quarto-table-cell-role="th">0</th>
+<th data-quarto-table-cell-role="th">1</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Sector</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Information Technology</th>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Utilities</th>
+<td>10</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>All ten utilities land in group 0, with Microsoft, Apple, Adobe and Salesforce. Nvidia, Broadcom, AMD and ServiceNow form group 1.</p>
+<p>Find MSFT and DUK on the first set of plots. We draw the same points in both panels and change the labels used to colour them. <code>compare_groups</code> draws the same columns on matching axes and circles the named stocks in both panels. The loop repeats that comparison for the other two feature pairs.</p>
+<div id="e71aa252" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compare_groups(table, x, y, left_group, right_group, marked):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>, layout<span class="op">=</span><span class="st">'constrained'</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ax, group_column <span class="kw">in</span> <span class="bu">zip</span>(axes, [left_group, right_group]):</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> group, members <span class="kw">in</span> table.groupby(group_column):</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>            ax.scatter(members[x], members[y], label<span class="op">=</span>group)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> name <span class="kw">in</span> marked:</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>            point <span class="op">=</span> table.loc[name]</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>            ax.scatter(point[x], point[y], s<span class="op">=</span><span class="dv">90</span>, facecolors<span class="op">=</span><span class="st">'none'</span>, edgecolors<span class="op">=</span><span class="st">'black'</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>            ax.annotate(name, (point[x], point[y]), xytext<span class="op">=</span>(<span class="dv">4</span>, <span class="dv">6</span>), textcoords<span class="op">=</span><span class="st">'offset points'</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        ax.<span class="bu">set</span>(title<span class="op">=</span>group_column, xlabel<span class="op">=</span>x, ylabel<span class="op">=</span>y)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        ax.legend()</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    plt.show()</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>stock_pairs <span class="op">=</span> [</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    (<span class="st">'Beta'</span>, <span class="st">'Volatility (%)'</span>),</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    (<span class="st">'Beta'</span>, <span class="st">'Return (%)'</span>),</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    (<span class="st">'Volatility (%)'</span>, <span class="st">'Return (%)'</span>),</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x, y <span class="kw">in</span> stock_pairs:</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    compare_groups(stock_result, x, y, <span class="st">'Sector'</span>, <span class="st">'Cluster'</span>, [<span class="st">'MSFT'</span>, <span class="st">'DUK'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture3_Notes_files/figure-html/cell-5-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The same stocks coloured by sector and fitted cluster."><img src="Lecture3_Notes_files/figure-html/cell-5-output-1.png" width="683" height="491" alt="The same stocks coloured by sector and fitted cluster." class="figure-img"></a></p>
+<figcaption>The same stocks coloured by sector and fitted cluster.</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><a href="Lecture3_Notes_files/figure-html/cell-5-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="Lecture3_Notes_files/figure-html/cell-5-output-2.png" width="683" height="491" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><a href="Lecture3_Notes_files/figure-html/cell-5-output-3.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="Lecture3_Notes_files/figure-html/cell-5-output-3.png" width="683" height="491" class="figure-img"></a></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Microsoft is a technology stock, but it lands with the utilities. In the plots with mean return, Nvidia and Broadcom are well above Microsoft. Nvidia and AMD also have more than twice its annualized volatility.</p>
+<p>Each figure shows two of the three features. K-means used all three at once. This is an in-sample comparison for a deliberately selected list of stocks, so it describes those stocks and dates. Whether utilities are useful Microsoft peers depends on what you want to compare. A beta comparison might point toward Apple. A comparison of realized volatility could also include NextEra. To decide whether adding a stock would diversify a portfolio, we’d need to know how its returns move with the other holdings.</p>
+</section>
+</section>
+<section id="group-countries-by-investment-risk" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Group Countries by Investment Risk</h1>
+<p>Suppose you’re on the emerging markets team at a global investment firm. You’re reviewing Chile and want to compare it with countries with similar risk profiles. Would Canada or Uruguay be a useful comparison? Look at GDP growth first, then at property rights. Would you make the same choice on both measures?</p>
+<p>The course snapshot has 122 countries and no missing values in the four indicators. It gives no reference year. Country and abbreviation identify each row. The features have different scales and directions.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Corruption</td>
+<td>Corruption Perceptions Index, 0 to 100. Higher means a cleaner public sector.</td>
+</tr>
+<tr class="even">
+<td>Peace</td>
+<td>Global Peace Index, 1 to 5. Lower means more peaceful.</td>
+</tr>
+<tr class="odd">
+<td>Legal</td>
+<td>Property-rights measure, 0 to 10. Higher means stronger protections.</td>
+</tr>
+<tr class="even">
+<td>GDP Growth</td>
+<td>Annual GDP growth in percent. Negative means contraction.</td>
+</tr>
+</tbody>
+</table>
+<div id="7c0ee5a2" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>countries <span class="op">=</span> pd.read_csv(<span class="st">'../Data/countryriskdata.csv'</span>, index_col<span class="op">=</span><span class="st">'Country'</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fields <span class="op">=</span> [<span class="st">'Corruption'</span>, <span class="st">'Peace'</span>, <span class="st">'Legal'</span>, <span class="st">'GDP Growth'</span>]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>risk <span class="op">=</span> countries[fields]</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>risk.loc[[<span class="st">'Canada'</span>, <span class="st">'Uruguay'</span>, <span class="st">'Chile'</span>]].<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Corruption</th>
+<th data-quarto-table-cell-role="th">Peace</th>
+<th data-quarto-table-cell-role="th">Legal</th>
+<th data-quarto-table-cell-role="th">GDP Growth</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Country</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Canada</th>
+<td>82</td>
+<td>1.39</td>
+<td>8.18</td>
+<td>1.43</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Uruguay</th>
+<td>71</td>
+<td>1.73</td>
+<td>6.41</td>
+<td>1.44</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Chile</th>
+<td>66</td>
+<td>1.64</td>
+<td>6.93</td>
+<td>1.56</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>GDP growth is similar for all three. Chile’s property-rights score is closer to Uruguay’s, and its Peace score is closer to Uruguay’s too. Looking at just one indicator can hide differences elsewhere. Write country <span class="math inline">\(i\)</span> as a <strong>feature vector</strong> <span class="math inline">\(\mathbf x_i=(x_{i1},x_{i2},x_{i3},x_{i4})\)</span>. The first subscript identifies the country. The second identifies the indicator, so <span class="math inline">\(x_{i2}\)</span> is its Peace score. Stack these rows into a <span class="math inline">\(122\times4\)</span> matrix <span class="math inline">\(X\)</span>.</p>
+<p>To see which indicators tend to move together, look at the scatterplot matrix. Read the horizontal indicator from the column and the vertical indicator from the row. The diagonal shows each indicator’s distribution. The Corruption column and Legal row show a strong upward pattern, with a correlation of <span class="math inline">\(+0.92\)</span>. Cleaner public sectors tend to have stronger property-rights scores. GDP growth varies much more independently, and some countries have unusually low readings.</p>
+<div id="485e332a" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pd.plotting.scatter_matrix(risk, diagonal<span class="op">=</span><span class="st">'hist'</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture3_Notes_files/figure-html/cell-7-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Scatterplots of the four country indicators."><img src="Lecture3_Notes_files/figure-html/cell-7-output-1.png" width="758" height="566" alt="Scatterplots of the four country indicators." class="figure-img"></a></p>
+<figcaption>Scatterplots of the four country indicators.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="ae90945d" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>risk.corr().<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Corruption</th>
+<th data-quarto-table-cell-role="th">Peace</th>
+<th data-quarto-table-cell-role="th">Legal</th>
+<th data-quarto-table-cell-role="th">GDP Growth</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Corruption</th>
+<td>1.00</td>
+<td>-0.70</td>
+<td>0.92</td>
+<td>0.10</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Peace</th>
+<td>-0.70</td>
+<td>1.00</td>
+<td>-0.65</td>
+<td>-0.20</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Legal</th>
+<td>0.92</td>
+<td>-0.65</td>
+<td>1.00</td>
+<td>0.12</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">GDP Growth</th>
+<td>0.10</td>
+<td>-0.20</td>
+<td>0.12</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>To cluster countries, we need to quantify how similar two rows are. The usual approach is to measure <strong>distance</strong>. A smaller distance means more similar. But Corruption runs from 14 to 90 and Peace runs from 1.19 to 3.40. Let’s see what happens if we measure the distance between Canada and Chile using the raw numbers.</p>
+</section>
+<section id="put-the-indicators-on-a-common-scale" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Put the Indicators on a Common Scale</h1>
+<section id="what-should-count-as-a-large-gap" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="what-should-count-as-a-large-gap"><span class="header-section-number">4.1</span> What should count as a large gap?</h2>
+<p>Subtract Chile’s row from Canada’s. To combine the four gaps, square them so opposite signs don’t cancel and add the squares. This works like adding the squared gaps in Lecture 2, except that here the four gaps come from different measurements of the same two countries.</p>
+<div id="5d895121" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>raw_gaps <span class="op">=</span> risk.loc[<span class="st">'Canada'</span>] <span class="op">-</span> risk.loc[<span class="st">'Chile'</span>]</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>raw_parts <span class="op">=</span> raw_gaps <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">'Raw gap'</span>: raw_gaps, <span class="st">'Squared gap'</span>: raw_parts}).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Raw gap</th>
+<th data-quarto-table-cell-role="th">Squared gap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Corruption</th>
+<td>16.00</td>
+<td>256.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Peace</th>
+<td>-0.25</td>
+<td>0.06</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Legal</th>
+<td>1.25</td>
+<td>1.57</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">GDP Growth</th>
+<td>-0.12</td>
+<td>0.01</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The corruption-score gap is 16, which puts 256 into the sum. The peace-score gap is about <span class="math inline">\(-0.25\)</span>, which adds just 0.06. Nearly all of the total, 257.65, comes from Corruption. Would the investment team want that indicator to count for so much just because it uses a wider scale?</p>
+</section>
+<section id="give-the-indicators-a-common-unit" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="give-the-indicators-a-common-unit"><span class="header-section-number">4.2</span> Give the indicators a common unit</h2>
+<p>We can ask how large each difference is relative to the spread of its own indicator. <strong>Standardization</strong> does this by subtracting the column mean <span class="math inline">\(\bar x_j\)</span> and dividing by the column standard deviation <span class="math inline">\(s_j\)</span>. Here <span class="math inline">\(i\)</span> identifies a country and <span class="math inline">\(j\)</span> its indicator.</p>
+<p><span class="math display">\[z_{ij}=\frac{x_{ij}-\bar x_j}{s_j}.\]</span></p>
+<p>For Corruption the fitted mean is 46.24 and the standard deviation is 19.05. Chile’s 66 becomes <span class="math inline">\((66-46.24)/19.05\approx1.04\)</span>, or about one standard deviation above the sample mean. A positive Peace score after standardizing still means less peaceful than average. Changing a feature’s unit preserves its direction.</p>
+<p><code>fit_transform</code> measures the spreads across the 122 countries and produces the standardized table, <code>risk_z</code>. Use the same scaler to transform the two rows we picked. Their gaps are now comparable in units of standard deviations.</p>
+<div id="6bd9b2d1" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>country_scaler <span class="op">=</span> StandardScaler()</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>risk_z <span class="op">=</span> country_scaler.fit_transform(risk)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>pair_z <span class="op">=</span> country_scaler.transform(risk.loc[[<span class="st">'Canada'</span>, <span class="st">'Chile'</span>]])</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>scaled_parts <span class="op">=</span> (pair_z[<span class="dv">0</span>] <span class="op">-</span> pair_z[<span class="dv">1</span>]) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Raw squared gap'</span>: raw_parts,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Standardized squared gap'</span>: scaled_parts,</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>}).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Raw squared gap</th>
+<th data-quarto-table-cell-role="th">Standardized squared gap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Corruption</th>
+<td>256.00</td>
+<td>0.71</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Peace</th>
+<td>0.06</td>
+<td>0.31</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Legal</th>
+<td>1.57</td>
+<td>0.72</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">GDP Growth</th>
+<td>0.01</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The standardized squared gaps add to about 1.73. Corruption and Legal contribute about 0.71 and 0.72, respectively, and Peace contributes about 0.31. Standardization puts the features on comparable scales. Corruption and Legal are still strongly correlated, so using both can give institutional conditions more weight than using either one alone.</p>
+</section>
+<section id="do-the-peers-change" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="do-the-peers-change"><span class="header-section-number">4.3</span> Do the peers change?</h2>
+<p>Let’s fit three groups on the raw indicators and three on the standardized indicators. Keep the same countries, features, group count and initialization settings. The cross-tab counts how many countries move from each raw group to each standardized group. Then we plot the original Corruption and Legal scores twice, using the two sets of labels to colour the same countries.</p>
+<div id="2a755b77" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>raw_model <span class="op">=</span> KMeans(n_clusters<span class="op">=</span>k, n_init<span class="op">=</span><span class="dv">20</span>, random_state<span class="op">=</span><span class="dv">338</span>).fit(risk)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>country_model <span class="op">=</span> KMeans(n_clusters<span class="op">=</span>k, n_init<span class="op">=</span><span class="dv">20</span>, random_state<span class="op">=</span><span class="dv">338</span>).fit(risk_z)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>countries[<span class="st">'Raw K-means'</span>] <span class="op">=</span> raw_model.labels_</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>countries[<span class="st">'Scaled K-means'</span>] <span class="op">=</span> country_model.labels_</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>pd.crosstab(countries[<span class="st">'Raw K-means'</span>], countries[<span class="st">'Scaled K-means'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Scaled K-means</th>
+<th data-quarto-table-cell-role="th">0</th>
+<th data-quarto-table-cell-role="th">1</th>
+<th data-quarto-table-cell-role="th">2</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Raw K-means</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>15</td>
+<td>0</td>
+<td>52</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>0</td>
+<td>21</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>0</td>
+<td>17</td>
+<td>17</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="c35c9d2c" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> <span class="st">'Corruption'</span>, <span class="st">'Legal'</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>compare_groups(countries, x, y, <span class="st">'Raw K-means'</span>, <span class="st">'Scaled K-means'</span>, [<span class="st">'Canada'</span>, <span class="st">'Chile'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture3_Notes_files/figure-html/cell-12-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Canada and Chile in the raw and standardized fits."><img src="Lecture3_Notes_files/figure-html/cell-12-output-1.png" width="682" height="491" alt="Canada and Chile in the raw and standardized fits." class="figure-img"></a></p>
+<figcaption>Canada and Chile in the raw and standardized fits.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Follow Canada and Chile in both panels. The raw fit puts Canada and Uruguay in group 1 and Chile in group 2. After standardization all three end up in the same group. The points stay in the same place because we plot the indicators in their original units. The fit uses all four indicators, including Peace and GDP growth, which aren’t on these axes.</p>
+</section>
+<section id="measuring-similarity-with-distance" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="measuring-similarity-with-distance"><span class="header-section-number">4.4</span> Measuring similarity with distance</h2>
+<p>We’ve compared two countries by adding their squared gaps. What does that number measure? On the two axes below, walk from Chile to Canada. The horizontal leg is about 0.84 standard deviations on Corruption. The vertical leg is about 0.85 on Legal. The straight line between them is their <strong>Euclidean distance</strong> on these two features. Pythagoras gives <span class="math inline">\(\sqrt{0.84^2+0.85^2}\approx1.19\)</span>.</p>
+<div id="2f10e3f3" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>z_table <span class="op">=</span> pd.DataFrame(risk_z, index<span class="op">=</span>risk.index, columns<span class="op">=</span>fields)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>chile_x, chile_y <span class="op">=</span> z_table.loc[<span class="st">'Chile'</span>, [<span class="st">'Corruption'</span>, <span class="st">'Legal'</span>]]</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>canada_x, canada_y <span class="op">=</span> z_table.loc[<span class="st">'Canada'</span>, [<span class="st">'Corruption'</span>, <span class="st">'Legal'</span>]]</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>dx <span class="op">=</span> canada_x <span class="op">-</span> chile_x</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>dy <span class="op">=</span> canada_y <span class="op">-</span> chile_y</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>distance <span class="op">=</span> np.sqrt(dx<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> dy<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Corruption gap: </span><span class="sc">{</span>dx<span class="sc">:.2f}</span><span class="ss">, Legal gap: </span><span class="sc">{</span>dy<span class="sc">:.2f}</span><span class="ss">, distance: </span><span class="sc">{</span>distance<span class="sc">:.2f}</span><span class="ss">'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Corruption gap: 0.84, Legal gap: 0.85, distance: 1.19</code></pre>
+</div>
+</div>
+<div id="0753cdbd" class="cell" data-execution_count="13">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture3_Notes_files/figure-html/cell-14-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="The standardized Corruption and Legal gaps are the two legs of the distance triangle."><img src="Lecture3_Notes_files/figure-html/cell-14-output-1.png" width="400" height="414" alt="The standardized Corruption and Legal gaps are the two legs of the distance triangle." class="figure-img"></a></p>
+<figcaption>The standardized Corruption and Legal gaps are the two legs of the distance triangle.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With <span class="math inline">\(p\)</span> features, subtract each corresponding pair of entries, square the differences, add and take the square root.</p>
+<p><span class="math display">\[d(\mathbf x_i,\mathbf x_j)=\sqrt{\sum_{q=1}^{p}(x_{iq}-x_{jq})^2}.\]</span></p>
+<p>Here <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> identify countries and <span class="math inline">\(q\)</span> identifies the feature. The four-feature distance between Canada and Chile is about <span class="math inline">\(\sqrt{1.73}=1.32\)</span>. K-means can compare the squared distances directly because the smallest distance also has the smallest square. Now we can use the same comparison to ask which group’s representative is closest to Chile.</p>
+</section>
+</section>
+<section id="how-k-means-finds-the-groups" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> How K-Means Finds the Groups</h1>
+<section id="one-distance-then-all-the-distances" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="one-distance-then-all-the-distances"><span class="header-section-number">5.1</span> One distance, then all the distances</h2>
+<p>We’ve seen that putting indicators on a common scale changes who counts as a peer. What did K-means compare to make that assignment? It gives each group one representative row, the mean of its members on each feature. This is the group’s <strong>centroid</strong>, written <span class="math inline">\(\boldsymbol\mu_k\)</span> (mu) for group <span class="math inline">\(k\)</span>. Its entries use the same units as the input features, so we can compare it to Chile using the same four squared gaps we used for Canada.</p>
+<p>Calculate the four squared gaps from Chile to each fitted centre and add them. The resulting squared distances to groups 0, 1 and 2 are 14.98, 0.23 and 5.57. Chile goes to group 1. Taking the column means of all 38 countries assigned there gives the fitted centre <span class="math inline">\((1.25,-0.99,1.20,0.01)\)</span>, displayed in standardized units.</p>
+<div id="a399c605" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>chile_z <span class="op">=</span> country_scaler.transform(risk.loc[[<span class="st">'Chile'</span>]])[<span class="dv">0</span>]</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>costs <span class="op">=</span> []</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> centre <span class="kw">in</span> country_model.cluster_centers_:</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    gaps <span class="op">=</span> chile_z <span class="op">-</span> centre</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    costs.append((gaps <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>())</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">'Squared distance from Chile'</span>: costs}).rename_axis(<span class="st">'Group'</span>).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Squared distance from Chile</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Group</th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>14.98</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>0.23</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>5.57</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Chile contributes 0.23 to the fit’s <strong>within-cluster sum of squares</strong> (WCSS). Canada’s contribution is about 0.94. Every country contributes its squared distance to its assigned centre. Let <span class="math inline">\(g_i\)</span> denote country <span class="math inline">\(i\)</span>’s group and <span class="math inline">\(\mu_{g_i j}\)</span> be the centre’s coordinate for its <span class="math inline">\(j\)</span>th feature. Then</p>
+<p><span class="math display">\[\mathrm{WCSS}=\sum_{i=1}^{n}\sum_{j=1}^{p}(x_{ij}-\mu_{g_i j})^2.\]</span></p>
+<p>The inner sum adds one country’s squared gaps across the features. The outer sum adds the country scores. This is a squared-gap calculation like Apple’s training loss. Here we compare each row to the centre that represents it. <code>cluster_centers_[labels_]</code> lines up one centre row with each country. <code>sum(axis=1)</code> adds across the four features. Then add the country scores and compare with <code>inertia_</code>, the fit’s name for WCSS.</p>
+<div id="24e1f46f" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>assigned_centres <span class="op">=</span> country_model.cluster_centers_[country_model.labels_]</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>squared_gaps <span class="op">=</span> (risk_z <span class="op">-</span> assigned_centres) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>row_costs <span class="op">=</span> pd.Series(squared_gaps.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>), index<span class="op">=</span>risk.index)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(row_costs.loc[[<span class="st">'Canada'</span>, <span class="st">'Chile'</span>]].<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Total WCSS:'</span>, <span class="bu">round</span>(row_costs.<span class="bu">sum</span>(), <span class="dv">2</span>))</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Model inertia:'</span>, <span class="bu">round</span>(country_model.inertia_, <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Country
+Canada    0.94
+Chile     0.23
+dtype: float64
+Total WCSS: 191.13
+Model inertia: 191.13</code></pre>
+</div>
+</div>
+</section>
+<section id="assign-update-and-repeat" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="assign-update-and-repeat"><span class="header-section-number">5.2</span> Assign, update and repeat</h2>
+<p>Now we know how to score a grouping. How could we improve one? If we keep the centres fixed, we can move a country to a closer centre. If we keep the memberships fixed, we can move a centre to better represent its members. The next figure shows what happens when we alternate those moves on two standardized features, Corruption and GDP Growth. Start with one centre at Canada and one at Argentina. Crosses mark the centres, and the ring follows Romania. The titles show the WCSS before and after each centre update. All 122 countries count, including points below the visible window.</p>
+<div id="c5a04c7b" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>demo <span class="op">=</span> z_table[[<span class="st">'Corruption'</span>, <span class="st">'GDP Growth'</span>]]</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>points <span class="op">=</span> demo.to_numpy()</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>centre_0 <span class="op">=</span> demo.loc[<span class="st">'Canada'</span>].to_numpy()</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>centre_1 <span class="op">=</span> demo.loc[<span class="st">'Argentina'</span>].to_numpy()</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>romania <span class="op">=</span> demo.loc[<span class="st">'Romania'</span>]</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">6.2</span>), sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>                         layout<span class="op">=</span><span class="st">'constrained'</span>)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> step, ax <span class="kw">in</span> <span class="bu">enumerate</span>(axes.flat, start<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Assign each country. A tie goes to centre 0.</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    d0 <span class="op">=</span> ((points <span class="op">-</span> centre_0) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    d1 <span class="op">=</span> ((points <span class="op">-</span> centre_1) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    near_0 <span class="op">=</span> d0 <span class="op">&lt;=</span> d1</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    near_1 <span class="op">=</span> d1 <span class="op">&lt;</span> d0</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>    before <span class="op">=</span> d0[near_0].<span class="bu">sum</span>() <span class="op">+</span> d1[near_1].<span class="bu">sum</span>()</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Zoom equally on both axes around the moving centres.</span></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>    ax.set_xlim(<span class="op">-</span><span class="fl">2.0</span>, <span class="fl">2.5</span>)</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>    ax.set_ylim(<span class="op">-</span><span class="fl">2.0</span>, <span class="fl">2.0</span>)</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>    ax.set_aspect(<span class="st">'equal'</span>)</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>    ax.scatter(points[near_0, <span class="dv">0</span>], points[near_0, <span class="dv">1</span>], color<span class="op">=</span><span class="st">'C0'</span>)</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    ax.scatter(points[near_1, <span class="dv">0</span>], points[near_1, <span class="dv">1</span>], color<span class="op">=</span><span class="st">'C1'</span>)</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>    ax.scatter(centre_0[<span class="dv">0</span>], centre_0[<span class="dv">1</span>], marker<span class="op">=</span><span class="st">'X'</span>, s<span class="op">=</span><span class="dv">135</span>, color<span class="op">=</span><span class="st">'C0'</span>, edgecolor<span class="op">=</span><span class="st">'black'</span>)</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>    ax.scatter(centre_1[<span class="dv">0</span>], centre_1[<span class="dv">1</span>], marker<span class="op">=</span><span class="st">'X'</span>, s<span class="op">=</span><span class="dv">135</span>, color<span class="op">=</span><span class="st">'C1'</span>, edgecolor<span class="op">=</span><span class="st">'black'</span>)</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>    ax.scatter(romania[<span class="st">'Corruption'</span>], romania[<span class="st">'GDP Growth'</span>], s<span class="op">=</span><span class="dv">135</span>,</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>               facecolors<span class="op">=</span><span class="st">'none'</span>, edgecolors<span class="op">=</span><span class="st">'black'</span>)</span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>    ax.annotate(<span class="st">'Romania'</span>, (romania[<span class="st">'Corruption'</span>], romania[<span class="st">'GDP Growth'</span>]),</span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>                xytext<span class="op">=</span>(<span class="dv">27</span>, <span class="dv">16</span>), textcoords<span class="op">=</span><span class="st">'offset points'</span>,</span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>                arrowprops<span class="op">=</span>{<span class="st">'arrowstyle'</span>: <span class="st">'-'</span>})</span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Update the centres and score the same groups with their new centres.</span></span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>    centre_0 <span class="op">=</span> points[near_0].mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>    centre_1 <span class="op">=</span> points[near_1].mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>    cost_0 <span class="op">=</span> ((points[near_0] <span class="op">-</span> centre_0) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>    cost_1 <span class="op">=</span> ((points[near_1] <span class="op">-</span> centre_1) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a>    after <span class="op">=</span> cost_0 <span class="op">+</span> cost_1</span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f'Step </span><span class="sc">{</span>step<span class="sc">}</span><span class="ss"> · WCSS </span><span class="sc">{</span>before<span class="sc">:.1f}</span><span class="ss"> → </span><span class="sc">{</span>after<span class="sc">:.1f}</span><span class="ss">'</span>)</span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a>fig.supxlabel(<span class="st">'Corruption (standard deviations)'</span>)</span>
+<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a>fig.supylabel(<span class="st">'GDP growth (standard deviations)'</span>)</span>
+<span id="cb17-42"><a href="#cb17-42" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture3_Notes_files/figure-html/cell-17-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Four assignment and update steps with Romania marked."><img src="Lecture3_Notes_files/figure-html/cell-17-output-1.png" width="734" height="606" alt="Four assignment and update steps with Romania marked." class="figure-img"></a></p>
+<figcaption>Four assignment and update steps with Romania marked.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In step 1 Romania’s squared distances are about 4.26 to the Canada centre and 5.19 to the Argentina centre. It starts in Canada’s group. The first centre update brings WCSS from 335.4 down to 156.2. Now hold the new centres fixed and assign the countries again. Romania’s distances are 1.32 and 1.25, so it moves to the other group. This new assignment reduces WCSS to 153.3 before the next centre update. In step 4 the update leaves the score at 151.3. The two-feature illustration has its own objective values. The team’s main fit used four features and three groups.</p>
+<p>In general, K-means takes a feature matrix and a number of groups <span class="math inline">\(K\)</span> and returns assignments and centroids.</p>
+<ol type="1">
+<li><strong>Initialize.</strong> Place <span class="math inline">\(K\)</span> centres in feature space. Each has one coordinate per feature.</li>
+<li><strong>Assign.</strong> Hold the centres fixed and send each observation to its nearest centre. In notation, <span class="math inline">\(g_i=\arg\min_g\sum_j(x_{ij}-\mu_{gj})^2\)</span>. The argmin gives the group number that attains the smallest distance, just as the argmin in Lecture 2 gave the parameters that attained the smallest loss.</li>
+<li><strong>Update.</strong> Hold the assignments fixed and replace each centroid by the mean of its member rows. On each feature, the mean minimizes the sum of squared gaps to a constant. This is the same least-squares calculation we used for Apple’s constant benchmark.</li>
+<li><strong>Repeat.</strong> Alternate until the assignments and centres settle, or until the iteration limit. Each of the two moves can only lower WCSS or leave it unchanged.</li>
+</ol>
+<p>Different starting centres can give different final groups. Multiple starts improve our chances of finding a lower WCSS. The lowest score among the starts is the best fit we found. Outliers can pull a mean far from most of its members. K-means works best when distance to a centre describes membership reasonably well, as it does for compact groups. An elongated group can be split even when an analyst would want to keep it together. <a href="https://doi.org/10.1109/TIT.1982.1056489">Lloyd (1982)</a></p>
+</section>
+</section>
+<section id="how-many-groups-should-we-use" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> How Many Groups Should We Use?</h1>
+<p>We started with three groups so we could see how the fit works. Would the team do better with two or four? The minimum possible WCSS can only fall or stay the same as you allow more groups. With a separate centre for every country, every squared gap is zero. A one-page risk summary would then need 122 profiles. We want enough groups to retain useful differences, so we need to see how much an extra group adds.</p>
+<p>The <strong>elbow method</strong> looks for a bend in a graph of WCSS against <span class="math inline">\(K\)</span>. There is a drop from 488.0 to 268.2 when we add a second group. The third takes it to 191.1, and the fourth to 157.1. The savings start to diminish. Use the same standardized inputs across these fits so a change in WCSS describes a change in grouping.</p>
+<p>The <strong>silhouette</strong> compares a country’s average distance <span class="math inline">\(a(i)\)</span> to the other members of its own group with its average distance <span class="math inline">\(b(i)\)</span> to the members of the closest other group. To find that other group, take an average for each other group and choose the smallest. Then</p>
+<p><span class="math display">\[s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}.\]</span></p>
+<p>A score near <span class="math inline">\(+1\)</span> says the country is much closer on average to its group. A score near zero says the average distances are similar, and a negative score says another group is closer on average. Average across countries to score the whole partition. The calculation requires at least two groups.</p>
+<p>The loop fits one partition for each count. <code>inertia_</code> gives the WCSS for that fit. <code>silhouette_score</code> uses the same standardized rows and their assigned groups to score separation.</p>
+<div id="a03f5aa7" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> silhouette_score</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>))</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>wcss <span class="op">=</span> []</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>silhouettes <span class="op">=</span> []</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> count <span class="kw">in</span> counts:</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    fit <span class="op">=</span> KMeans(n_clusters<span class="op">=</span>count, n_init<span class="op">=</span><span class="dv">20</span>, random_state<span class="op">=</span><span class="dv">338</span>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    fit.fit(risk_z)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    wcss.append(fit.inertia_)</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> count <span class="op">&gt;=</span> <span class="dv">2</span>:</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>        silhouettes.append(silhouette_score(risk_z, fit.labels_))</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>fig, (left, right) <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">3.2</span>), layout<span class="op">=</span><span class="st">'constrained'</span>)</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>left.plot(counts, wcss, marker<span class="op">=</span><span class="st">'o'</span>)</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>left.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Number of groups'</span>, ylabel<span class="op">=</span><span class="st">'Within-cluster sum of squares'</span>)</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>right.plot(counts[<span class="dv">1</span>:], silhouettes, marker<span class="op">=</span><span class="st">'o'</span>)</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>right.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Number of groups'</span>, ylabel<span class="op">=</span><span class="st">'Mean silhouette'</span>)</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture3_Notes_files/figure-html/cell-18-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Two ways to compare the number of country groups."><img src="Lecture3_Notes_files/figure-html/cell-18-output-1.png" width="875" height="318" alt="Two ways to compare the number of country groups." class="figure-img"></a></p>
+<figcaption>Two ways to compare the number of country groups.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The silhouette peaks at <span class="math inline">\(K=2\)</span> (0.424). It falls to 0.407 at <span class="math inline">\(K=3\)</span>, even though the third cluster reduces WCSS from 268.2 to 191.1. I’d keep two clusters for a broad comparison. With three, we can also separate countries with negative average growth from a group with stronger growth and somewhat better institutional scores. We’ll look at those averages below. <a href="https://doi.org/10.1016/0377-0427(87)90125-7">Rousseeuw (1987)</a></p>
+</section>
+<section id="hierarchical-clustering" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Hierarchical Clustering</h1>
+<section id="how-much-does-a-merge-cost" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="how-much-does-a-merge-cost"><span class="header-section-number">7.1</span> How much does a merge cost?</h2>
+<p>Two groups may work for a short risk report, while three give the team more detail. Suppose it wants to add detail without moving countries between its broad coverage areas. Repeating K-means with a new <span class="math inline">\(K\)</span> can change those memberships. <strong>Hierarchical clustering</strong> builds nested groups by recording how they form. In an <strong>agglomerative</strong> fit we start at the bottom, with one group per country, and merge groups one pair at a time.</p>
+<p><strong>Ward’s rule</strong> chooses the pair whose merger adds the least to WCSS. Each group uses its own centroid before the merge. The combined group uses one shared centroid afterward. For the proposed groups <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span>, the change is</p>
+<p><span class="math display">\[\Delta=\mathrm{WCSS}(A\cup B)-\mathrm{WCSS}(A)-\mathrm{WCSS}(B).\]</span></p>
+<p><span class="math inline">\(A\cup B\)</span> contains all countries in both groups. The first two countries to merge are the Netherlands and Singapore. Their Corruption scores are 83 and 84, their Legal scores are 8.30 and 8.36, and their GDP growth rates are 2.1% and 2.0%. Their Peace scores both round to 1.54. Before merging, each country is its own centre, so each has a WCSS of zero. The shared centre is their midpoint in the standardized features. Adding the squared distances to it gives about 0.0028.</p>
+<div id="476be801" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.cluster.hierarchy <span class="im">import</span> linkage, dendrogram, cut_tree</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>merges <span class="op">=</span> linkage(risk_z, method<span class="op">=</span><span class="st">'ward'</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>first_pair <span class="op">=</span> merges[<span class="dv">0</span>, :<span class="dv">2</span>].astype(<span class="bu">int</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>pair_rows <span class="op">=</span> risk_z[first_pair]</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>midpoint <span class="op">=</span> pair_rows.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'WCSS added by the first merge:'</span>, <span class="bu">round</span>(((pair_rows <span class="op">-</span> midpoint) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(), <span class="dv">4</span>))</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>risk.iloc[first_pair].<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>WCSS added by the first merge: 0.0028</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="18">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Corruption</th>
+<th data-quarto-table-cell-role="th">Peace</th>
+<th data-quarto-table-cell-role="th">Legal</th>
+<th data-quarto-table-cell-role="th">GDP Growth</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Country</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Netherlands</th>
+<td>83</td>
+<td>1.54</td>
+<td>8.30</td>
+<td>2.1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Singapore</th>
+<td>84</td>
+<td>1.54</td>
+<td>8.36</td>
+<td>2.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>At the next step the Netherlands–Singapore group can be compared with other groups. Score the candidate pairs, merge the pair with the smallest increase and record the join. Continue until all countries are in one group. This gives 121 merges. Earlier merges carry through to coarser levels. Single, complete and average <strong>linkage</strong> instead use the smallest, largest or average distance across pairs of members from the two groups. Those criteria can give a different tree. <a href="https://doi.org/10.1080/01621459.1963.10500845">Ward (1963)</a></p>
+</section>
+<section id="read-and-cut-the-tree" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="read-and-cut-the-tree"><span class="header-section-number">7.2</span> Read and cut the tree</h2>
+<p>A <strong>dendrogram</strong> shows the join history from bottom to top. The figure abbreviates the lower levels to make the major branches readable. An abbreviation names one country. A count in parentheses gives the number of countries under that branch. Higher joins on this Ward tree mean a costlier increase in WCSS. The plotted height is a distance scale, equal to <span class="math inline">\(\sqrt{2\Delta}\)</span> for SciPy’s Ward linkage on these Euclidean inputs.</p>
+<div id="6f8d1602" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Halfway between the merge that leaves k groups and the next merge.</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>height_into_k <span class="op">=</span> merges[<span class="op">-</span>k, <span class="dv">2</span>]</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>height_out_of_k <span class="op">=</span> merges[<span class="op">-</span>(k <span class="op">-</span> <span class="dv">1</span>), <span class="dv">2</span>]</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>cut_height <span class="op">=</span> (height_into_k <span class="op">+</span> height_out_of_k) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>), layout<span class="op">=</span><span class="st">'constrained'</span>)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>dendrogram(merges, labels<span class="op">=</span>countries[<span class="st">'Abbrev'</span>].tolist(),</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>           truncate_mode<span class="op">=</span><span class="st">'lastp'</span>, p<span class="op">=</span><span class="dv">12</span>, color_threshold<span class="op">=</span>cut_height, ax<span class="op">=</span>ax)</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>ax.axhline(cut_height, color<span class="op">=</span><span class="st">'black'</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, label<span class="op">=</span><span class="ss">f'Cut at </span><span class="sc">{</span>cut_height<span class="sc">:.1f}</span><span class="ss">'</span>)</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'Country or number of countries beneath a branch'</span>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Ward merge height'</span>)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture3_Notes_files/figure-html/cell-20-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Ward’s tree with a cut that leaves three groups."><img src="Lecture3_Notes_files/figure-html/cell-20-output-1.png" width="779" height="395" alt="Ward’s tree with a cut that leaves three groups." class="figure-img"></a></p>
+<figcaption>Ward’s tree with a cut that leaves three groups.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The height of the merge leaving three groups is about 9.92. The next merge is at 12.17. A cut halfway between them, about 11.05, crosses three vertical branches. Raising the cut above 12.17 joins two branches and leaves two groups. A large vertical gap tells you how far you can move the cut before the membership changes again.</p>
+<div id="a405ccf6" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>ward_groups <span class="op">=</span> cut_tree(merges, n_clusters<span class="op">=</span><span class="dv">3</span>)[:, <span class="dv">0</span>]</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>countries[<span class="st">'Ward'</span>] <span class="op">=</span> ward_groups</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>pd.crosstab(countries[<span class="st">'Scaled K-means'</span>], countries[<span class="st">'Ward'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="20">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Ward</th>
+<th data-quarto-table-cell-role="th">0</th>
+<th data-quarto-table-cell-role="th">1</th>
+<th data-quarto-table-cell-role="th">2</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Scaled K-means</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>0</td>
+<td>15</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>0</td>
+<td>0</td>
+<td>38</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>47</td>
+<td>7</td>
+<td>15</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Compare memberships by following the rows. Every member of K-means group 1 stays together in Ward group 2, which gains another 15 countries. K-means group 2 is spread across all three Ward groups. Find Canada and Chile in the next figure. They remain peers in both fits, though the rest of their group changes. Both algorithms used the same standardized inputs. Ward makes a sequence of least-cost joins. K-means can reassign a country as its centres move. The different search procedures can produce different peer lists.</p>
+<div id="4709d0a8" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> <span class="st">'Corruption'</span>, <span class="st">'GDP Growth'</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>compare_groups(countries, x, y, <span class="st">'Scaled K-means'</span>, <span class="st">'Ward'</span>, [<span class="st">'Canada'</span>, <span class="st">'Chile'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture3_Notes_files/figure-html/cell-22-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Three groups from each method on the same Corruption and GDP Growth axes."><img src="Lecture3_Notes_files/figure-html/cell-22-output-1.png" width="683" height="491" alt="Three groups from each method on the same Corruption and GDP Growth axes." class="figure-img"></a></p>
+<figcaption>Three groups from each method on the same Corruption and GDP Growth axes.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="what-should-the-investment-team-take-away" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> What Should the Investment Team Take Away?</h1>
+<p>Come back to the decision for Chile. Canada’s higher property-rights score would make it an informative comparison for institutional conditions. Uruguay is closer on both Legal and Corruption. All three are in the standardized K-means group with the strongest average institutional readings. If the fund’s immediate question is which country looks more like Chile on those particular indicators, Uruguay provides one defensible peer. The group gives a starting list, and the underlying rows explain what individual comparisons mean.</p>
+<div id="6e98d8fa" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>profiles <span class="op">=</span> countries.groupby(<span class="st">'Scaled K-means'</span>)[fields].mean()</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>profiles.<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="22">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Corruption</th>
+<th data-quarto-table-cell-role="th">Peace</th>
+<th data-quarto-table-cell-role="th">Legal</th>
+<th data-quarto-table-cell-role="th">GDP Growth</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Scaled K-means</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>26.67</td>
+<td>2.61</td>
+<td>4.03</td>
+<td>-3.18</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>70.03</td>
+<td>1.56</td>
+<td>7.38</td>
+<td>2.42</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>37.39</td>
+<td>2.11</td>
+<td>4.96</td>
+<td>3.58</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The profiles are group means in the original units. A fund concerned primarily with capital protection would put group 1 ahead of group 2 because it has stronger institutional readings and greater peacefulness on average. Group 2 has the highest growth. An analyst focused on near-term growth might give that column more weight. Group 0 has both a weaker institutional profile and negative average growth. The group numbers themselves have no risk order.</p>
+<p>Before using these groups to diversify, we’d also want to know how the returns on our actual holdings move together. The four country indicators tell us nothing directly about those returns.</p>
+</section>
+<section id="summary" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Summary</h1>
+<p>Clustering starts with a choice of features and a definition of distance. In the country data, standardizing changes what counts as a large gap. Read the resulting groups in original units so the team can put a financial interpretation on them.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Model or output</th>
+<th>Loss or criterion</th>
+<th>Learning algorithm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>K-means</td>
+<td><span class="math inline">\(K\)</span> groups, each with a centroid</td>
+<td>Total squared distance to the assigned centres</td>
+<td>Assign to the nearest centre and update each centre to its members’ mean. Repeat from several starts.</td>
+</tr>
+<tr class="even">
+<td>Agglomerative clustering with Ward linkage</td>
+<td>A nested tree of groups</td>
+<td>Increase in WCSS at each merge</td>
+<td>Start with single observations. Repeatedly merge the pair that adds the least WCSS.</td>
+</tr>
+</tbody>
+</table>
+<p>K-means gives a compact summary when you have a useful group count and centroids make good representatives. Elbow and silhouette plots help you choose the count. A Ward tree helps you examine several levels of coverage, at the cost of scoring pairs of groups and carrying early merges forward. Use the membership comparison to see which peers are robust to that choice and which depend on how you built the groups.</p>
+</section>
+<section id="data-sources" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> Data Sources</h1>
+<p>The frozen stock price file contains Yahoo Finance data obtained through <code>yfinance</code> with adjusted closes. Yahoo Finance and its providers retain rights to their data. The country snapshot is adapted from John C. Hull, Jacky Chen, Zissis Poulos and Jun Yuan, <em>Machine Learning in Business</em> (2025). It uses indicators from Transparency International, the Institute for Economics and Peace, the Property Rights Alliance and the International Monetary Fund.</p>
+<div class="chapter-nav">
+<p><a href="../../20271_RSM338/Notes/Lecture2_Notes.html" class="prev">Lecture 2: Introduction to Machine Learning</a></p>
+<p><span class="disabled"></span></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+(() => {
+  const title = document.querySelector("#title-block-header");
+  const toc = document.querySelector("#TOC > ul");
+  const pdf = document.querySelector("#TOC .quarto-alternate-formats a");
+
+  if (title && toc && pdf) {
+    const tools = document.createElement("div");
+    tools.className = "note-tools";
+
+    const contents = document.createElement("details");
+    contents.className = "note-contents";
+    const summary = document.createElement("summary");
+    summary.textContent = "Contents";
+    const links = document.createElement("ul");
+    for (const section of toc.querySelectorAll(":scope > li > a")) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = section.getAttribute("href");
+      link.textContent = section.textContent;
+      item.append(link);
+      links.append(item);
+    }
+    links.addEventListener("click", (event) => {
+      if (event.target.closest("a")) contents.open = false;
+    });
+    contents.append(summary, links);
+
+    const pdfLink = document.createElement("a");
+    pdfLink.className = "note-pdf";
+    pdfLink.href = pdf.getAttribute("href");
+    pdfLink.textContent = "pdf";
+    pdfLink.setAttribute("aria-label", "Open the pdf version");
+    tools.append(contents, pdfLink);
+    title.append(tools);
+    pdf.closest(".quarto-alternate-formats").hidden = true;
+  }
+
+  for (const table of document.querySelectorAll("main.content table.table")) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "note-table";
+    table.before(wrapper);
+    wrapper.append(table);
+  }
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rsm338\.kevinpmott\.com");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Original public teaching materials © 2026 Kevin Mott, licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> unless otherwise noted. <a href="../../license.html">Licensing details</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

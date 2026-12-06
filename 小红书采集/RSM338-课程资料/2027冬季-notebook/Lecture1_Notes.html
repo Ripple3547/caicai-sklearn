@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-CA" xml:lang="en-CA"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Kevin Mott">
+
+<title>Lecture 1: Math and Coding Bootcamp – RSM338: Applications of Machine Learning in Finance</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../favicon.ico" rel="icon">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5c1318cf63eba56dbef7ba16bc7d56f5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-be7e9364cd215bc2dbbfbcd88c446654.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../course-site.css">
+<link rel="stylesheet" href="rsm338-notes.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">RSM338</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Current course</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../archives.html"> 
+<span class="menu-text">Course archives</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://kevinpmott.com"> 
+<span class="menu-text">Kevin Mott</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#from-prices-to-returns" id="toc-from-prices-to-returns" class="nav-link" data-scroll-target="#from-prices-to-returns"><span class="header-section-number">2</span> From Prices to Returns</a>
+  <ul class="collapse">
+  <li><a href="#read-and-plot-the-price-data" id="toc-read-and-plot-the-price-data" class="nav-link" data-scroll-target="#read-and-plot-the-price-data"><span class="header-section-number">2.1</span> Read and plot the price data</a></li>
+  <li><a href="#calculate-one-return-then-repeat" id="toc-calculate-one-return-then-repeat" class="nav-link" data-scroll-target="#calculate-one-return-then-repeat"><span class="header-section-number">2.2</span> Calculate one return, then repeat</a></li>
+  </ul></li>
+  <li><a href="#one-portfolio-return" id="toc-one-portfolio-return" class="nav-link" data-scroll-target="#one-portfolio-return"><span class="header-section-number">3</span> One Portfolio Return</a>
+  <ul class="collapse">
+  <li><a href="#from-weights-to-contributions" id="toc-from-weights-to-contributions" class="nav-link" data-scroll-target="#from-weights-to-contributions"><span class="header-section-number">3.1</span> From weights to contributions</a></li>
+  <li><a href="#read-the-same-calculation-as-a-dot-product" id="toc-read-the-same-calculation-as-a-dot-product" class="nav-link" data-scroll-target="#read-the-same-calculation-as-a-dot-product"><span class="header-section-number">3.2</span> Read the same calculation as a dot product</a></li>
+  </ul></li>
+  <li><a href="#comparing-portfolio-allocations" id="toc-comparing-portfolio-allocations" class="nav-link" data-scroll-target="#comparing-portfolio-allocations"><span class="header-section-number">4</span> Comparing Portfolio Allocations</a>
+  <ul class="collapse">
+  <li><a href="#work-out-each-portfolios-return" id="toc-work-out-each-portfolios-return" class="nav-link" data-scroll-target="#work-out-each-portfolios-return"><span class="header-section-number">4.1</span> Work out each portfolio’s return</a></li>
+  <li><a href="#how-do-we-do-all-three-dot-products-at-once" id="toc-how-do-we-do-all-three-dot-products-at-once" class="nav-link" data-scroll-target="#how-do-we-do-all-three-dot-products-at-once"><span class="header-section-number">4.2</span> How do we do all three dot products at once?</a></li>
+  <li><a href="#batch-the-january-3-returns" id="toc-batch-the-january-3-returns" class="nav-link" data-scroll-target="#batch-the-january-3-returns"><span class="header-section-number">4.3</span> Batch the January 3 returns</a></li>
+  </ul></li>
+  <li><a href="#portfolio-mean-and-volatility" id="toc-portfolio-mean-and-volatility" class="nav-link" data-scroll-target="#portfolio-mean-and-volatility"><span class="header-section-number">5</span> Portfolio Mean and Volatility</a>
+  <ul class="collapse">
+  <li><a href="#read-the-return-history" id="toc-read-the-return-history" class="nav-link" data-scroll-target="#read-the-return-history"><span class="header-section-number">5.1</span> Read the return history</a></li>
+  <li><a href="#average-first-then-apply-the-weights" id="toc-average-first-then-apply-the-weights" class="nav-link" data-scroll-target="#average-first-then-apply-the-weights"><span class="header-section-number">5.2</span> Average first, then apply the weights</a></li>
+  <li><a href="#how-do-the-stocks-move-together" id="toc-how-do-the-stocks-move-together" class="nav-link" data-scroll-target="#how-do-the-stocks-move-together"><span class="header-section-number">5.3</span> How do the stocks move together?</a></li>
+  <li><a href="#from-the-covariance-matrix-to-portfolio-volatility" id="toc-from-the-covariance-matrix-to-portfolio-volatility" class="nav-link" data-scroll-target="#from-the-covariance-matrix-to-portfolio-volatility"><span class="header-section-number">5.4</span> From the covariance matrix to portfolio volatility</a></li>
+  </ul></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">6</span> Summary</a></li>
+  <li><a href="#sources-and-further-reading" id="toc-sources-and-further-reading" class="nav-link" data-scroll-target="#sources-and-further-reading"><span class="header-section-number">7</span> Sources and Further Reading</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="Lecture1_Notes.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lecture 1: Math and Coding Bootcamp</h1>
+<p class="subtitle lead">RSM338: Applications of Machine Learning in Finance <span class="note-term">Winter 2027</span></p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Kevin Mott </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Getting started: installing Python</strong> <span class="resource-links"><a href="../../20271_RSM338/Notebooks/Setup.html" class="resource-format" aria-label="Installing Python handout (html)">html</a> <a href="../Notebooks/Setup.pdf" class="resource-format" aria-label="Installing Python handout (pdf)">pdf</a></span></p>
+<section id="introduction" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
+<p>This lecture is a bootcamp in Python and linear algebra. We’ll start by opening a data file and getting comfortable with the table. What does a row represent? Which column has the values we want? Once we know how to pick out the numbers for one calculation, we can write a loop to repeat it. Working through the first few trips through the loop lets us see which values Python uses each time and where the answers go.</p>
+<p>Once we understand those steps, we can use functions for tasks that come up often. After calculating a few percentage changes in a loop, we’ll use a pandas method, a function we call on the table, to calculate the changes for every column. We can check that the first few answers agree. The same idea applies to visualizing data. We give a plotting function the dates and values we want to see. With two series on the same axes, we can spot where their paths diverge, something that’s hard to see by reading down two columns.</p>
+<p>You may have seen vectors and matrices in a math course. It turns out that these are useful when we’re working with data. A vector keeps a list of numbers in order, and a matrix lets us arrange several of those lists in rows or columns. Let’s work through an example with stock returns and portfolio weights. For one date and one allocation, we multiply each stock’s return by its weight and add the products. That’s a dot product. To compare allocations on that same date, we can give each allocation its own weight column and work out all the dot products in one matrix multiplication.</p>
+<p>By the end of the lecture, you should be able to pick an entry of a matrix product, trace it back to the row and column that produced it, and check it in Python. In Lecture 2, we’ll use the same calculation to get a fitted value in a regression.</p>
+</section>
+<section id="from-prices-to-returns" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> From Prices to Returns</h1>
+<section id="read-and-plot-the-price-data" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="read-and-plot-the-price-data"><span class="header-section-number">2.1</span> Read and plot the price data</h2>
+<p>The adjusted closes in <code>stock_prices_daily.csv</code> come from the course’s archived stock price data.</p>
+<p>We want to see how the price of a stock changes over time. First we need to open the file and find the dates and prices we’ll send to a plot. In Python, an <strong>import</strong> makes the tools in a package available. We give pandas the short name <code>pd</code> for working with tables, matplotlib’s plotting tools the name <code>plt</code>, and NumPy the name <code>np</code> for numerical operations we’ll use later. The left side of <code>=</code> names the result on the right. <code>pd.read_csv</code> opens the file as a <strong>DataFrame</strong>, pandas’ table of rows and columns. With <code>parse_dates</code> and <code>index_col</code> we read the dates as dates and make them the row labels. Run this example with the notebook open in your <code>Lecture1</code> folder, with the shared <code>Data</code> folder one level up.</p>
+<div id="6ddb7d86" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>prices <span class="op">=</span> pd.read_csv(<span class="st">'../Data/stock_prices_daily.csv'</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                     parse_dates<span class="op">=</span>[<span class="st">'date'</span>], index_col<span class="op">=</span><span class="st">'date'</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>prices[[<span class="st">'AAPL'</span>, <span class="st">'MSFT'</span>]].head().<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">AAPL</th>
+<th data-quarto-table-cell-role="th">MSFT</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">date</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2018-01-02</th>
+<td>40.48</td>
+<td>79.47</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2018-01-03</th>
+<td>40.47</td>
+<td>79.84</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2018-01-04</th>
+<td>40.66</td>
+<td>80.55</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2018-01-05</th>
+<td>41.12</td>
+<td>81.55</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2018-01-08</th>
+<td>40.97</td>
+<td>81.63</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The list <code>['AAPL', 'MSFT']</code> selects the Apple and Microsoft columns. <code>.head()</code> shows the first few rows, and <code>.round(2)</code> displays the prices to two decimal places. To plot just Apple, <code>prices['AAPL']</code> selects that column and <code>prices.index</code> gives its dates. The two arguments to <code>plt.plot</code> give the horizontal and vertical coordinates in that order.</p>
+<div id="6fcdf9a6" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>plt.plot(prices.index, prices[<span class="st">'AAPL'</span>])</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'Date'</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Adjusted close'</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture1_Notes_files/figure-html/cell-3-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Apple’s adjusted close."><img src="Lecture1_Notes_files/figure-html/cell-3-output-1.png" width="593" height="429" alt="Apple’s adjusted close." class="figure-img"></a></p>
+<figcaption>Apple’s adjusted close.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Look at the fall and recovery around 2020, then try substituting Microsoft for Apple. To see when the two paths move together or diverge, put both on the same axes. Two calls to <code>plt.plot</code> before <code>plt.show()</code> put both series in the same drawing. Give each a <code>label</code> and use <code>plt.legend()</code> so you can tell which is which.</p>
+<div id="484d2f26" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>plt.plot(prices.index, prices[<span class="st">'AAPL'</span>], label<span class="op">=</span><span class="st">'Apple'</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>plt.plot(prices.index, prices[<span class="st">'MSFT'</span>], label<span class="op">=</span><span class="st">'Microsoft'</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'Date'</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Adjusted close'</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture1_Notes_files/figure-html/cell-4-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Apple and Microsoft’s adjusted closes on the same axes."><img src="Lecture1_Notes_files/figure-html/cell-4-output-1.png" width="593" height="429" alt="Apple and Microsoft’s adjusted closes on the same axes." class="figure-img"></a></p>
+<figcaption>Apple and Microsoft’s adjusted closes on the same axes.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Microsoft starts at a higher value and ends at a higher value. The levels tell us the scale of each series. To compare performance, we need to divide each change by its own starting value. A dollar gained on $20 and a dollar gained on $200 are very different results.</p>
+</section>
+<section id="calculate-one-return-then-repeat" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="calculate-one-return-then-repeat"><span class="header-section-number">2.2</span> Calculate one return, then repeat</h2>
+<p>A <strong>simple return</strong> tells us how much the price changed relative to its starting value. Let <span class="math inline">\(P_t\)</span> be a stock’s adjusted close on trading date <span class="math inline">\(t\)</span>. The return is</p>
+<p><span class="math display">\[r_t=\frac{P_t-P_{t-1}}{P_{t-1}}=\frac{P_t}{P_{t-1}}-1.\]</span></p>
+<p>The subscript <span class="math inline">\(t\)</span> identifies a date in the sequence of trading dates. The subscript <span class="math inline">\(t-1\)</span> means the preceding trading date, so for a Monday it usually refers to Friday. We record <span class="math inline">\(r_t\)</span> on date <span class="math inline">\(t\)</span>, when both prices are known. The first price in the file supplies the starting value for the return on the second date. We calculate returns as decimals and multiply by 100 to display them as percentages.</p>
+<p>To repeat the calculation, we need the current and preceding prices at each step. In pandas, <code>.iloc</code> stands for <strong>integer location</strong>. Here <code>apple</code> is a single column, so <code>apple.iloc[t]</code> looks up its price by row number. Python starts counting at zero. <code>apple.iloc[0]</code> gets the first row and <code>apple.iloc[1]</code> gets the second. <code>range(1, 4)</code> supplies row numbers 1, 2 and 3, starting at 1 so there is a preceding row for each calculation. For each <code>t</code>, Python executes the indented lines, reads the two prices, calculates the return, and moves on. The price we called <code>current</code> becomes the previous price on the next trip through the loop.</p>
+<div id="30cae6a4" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>apple <span class="op">=</span> prices[<span class="st">'AAPL'</span>]</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">4</span>):</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    previous <span class="op">=</span> apple.iloc[t <span class="op">-</span> <span class="dv">1</span>]</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    current <span class="op">=</span> apple.iloc[t]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    daily_return <span class="op">=</span> current <span class="op">/</span> previous <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(apple.index[t].date(), <span class="dv">100</span> <span class="op">*</span> daily_return)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>2018-01-03 -0.01742441512062598
+2018-01-04 0.4645184057076923
+2018-01-05 1.1385045964051876</code></pre>
+</div>
+</div>
+<p>The first three Apple returns are <span class="math inline">\(-0.0174\%\)</span>, <span class="math inline">\(0.4645\%\)</span> and <span class="math inline">\(1.1385\%\)</span>. To compare stocks or combine them in a portfolio, we’ll need the same calculation for every stock on every date. Pandas can repeat the divide-and-subtract calculation down every price series with <code>pct_change</code>. Its result is a decimal change. <code>fill_method=None</code> uses the observed prices without filling a missing value. In this complete panel, <code>dropna()</code> removes one row, leaving 1,508 daily returns. The first three values of the Apple column agree with the loop.</p>
+<div id="7df524a8" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>returns <span class="op">=</span> prices.pct_change(fill_method<span class="op">=</span><span class="va">None</span>).dropna()</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(returns[<span class="st">'AAPL'</span>].iloc[:<span class="dv">3</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>date
+2018-01-03   -0.000174
+2018-01-04    0.004645
+2018-01-05    0.011385
+Name: AAPL, dtype: float64</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="one-portfolio-return" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> One Portfolio Return</h1>
+<p>We now have a return for each stock on each date. If we hold several of these stocks together, what did we earn on the portfolio? How much each stock contributes depends on how much of our money we put in it.</p>
+<section id="from-weights-to-contributions" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="from-weights-to-contributions"><span class="header-section-number">3.1</span> From weights to contributions</h2>
+<p>Suppose I have $100 to invest and you have $1,000,000. We split our money evenly across the same ten stocks. I put $10 into each stock and you put $100,000 into each. A stock’s <strong>portfolio weight</strong> is its fraction of the portfolio’s starting value. Divide each holding by the total and the weights are the same for both of us, 10% in each stock.</p>
+<p>Say one stock goes up 1% and the other nine stay flat. I gain ten cents on my $100 and you gain $1,000 on your $1,000,000. Divide each gain by the starting value and we both earn 0.10%. A portfolio return is <strong>scale-invariant</strong>, just like an individual stock return. When we multiply every holding by the same factor, both the gain and the starting value get multiplied by that factor, which cancels when we divide. The weights stay the same too, so we can work with weights to calculate the portfolio return.</p>
+<p>In our example, the stock that went up accounted for one tenth of the starting portfolio value, so one tenth of its 1% return made it into the portfolio return. We can do that calculation for every stock, including those whose prices fell. Let <span class="math inline">\(R_{i,t}\)</span> be the return on stock <span class="math inline">\(i\)</span> on date <span class="math inline">\(t\)</span>, and let <span class="math inline">\(w_i\)</span> be its weight at the beginning of the day. Then <span class="math inline">\(w_iR_{i,t}\)</span> is the stock’s contribution. The capital sigma in the formula means “add up.” The index <span class="math inline">\(i\)</span> runs from the first stock to the last, and <span class="math inline">\(n\)</span> is the number of stocks.</p>
+<p><span class="math display">\[R_{p,t}=\sum_{i=1}^{n}w_i R_{i,t}.\]</span></p>
+<p>Let’s do this for the first date in our return table. We use the ten stock columns and set aside <code>SP500</code>, which is the market index. <code>np.ones(n)</code> gives us a list of <span class="math inline">\(n\)</span> ones, and dividing by <code>n</code> gives each stock <span class="math inline">\(1/n\)</span> of the money. On each trip through the loop, we use <code>i</code> to get the stock’s ticker and its weight from the same position in their respective lists. <code>.iloc[0]</code> gets that stock’s return on the first date. We multiply by its weight and add the contribution to the running total.</p>
+<div id="f527751e" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>stock_returns <span class="op">=</span> returns.drop(columns<span class="op">=</span><span class="st">'SP500'</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="bu">len</span>(stock_returns.columns)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>equal_weights <span class="op">=</span> np.ones(n) <span class="op">/</span> n</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>first_portfolio_return <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    ticker <span class="op">=</span> stock_returns.columns[i]</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    contribution <span class="op">=</span> equal_weights[i] <span class="op">*</span> stock_returns[ticker].iloc[<span class="dv">0</span>]</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    first_portfolio_return <span class="op">=</span> first_portfolio_return <span class="op">+</span> contribution</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">100</span> <span class="op">*</span> first_portfolio_return)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>1.4062451706854284</code></pre>
+</div>
+</div>
+<p>Nvidia rose about 6.58% on January 3 and contributed about <span class="math inline">\(+0.6581\)</span> percentage points. Tesla fell about 1.02% and contributed about <span class="math inline">\(-0.1023\)</span> percentage points. Add the contributions at full precision and the portfolio earned <strong>1.4062%</strong> on this day. The contribution tells you how much a position added to the return of the <em>whole</em> portfolio.</p>
+</section>
+<section id="read-the-same-calculation-as-a-dot-product" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="read-the-same-calculation-as-a-dot-product"><span class="header-section-number">3.2</span> Read the same calculation as a dot product</h2>
+<p>Look at what the loop needed to work. If we hold ten stocks, we need ten weights and ten returns for the date we’re calculating. Add a stock and we need one more entry in each list. The order matters too. If Apple is first, Apple’s weight has to go with Apple’s return. Once the two lists are lined up, the calculation is the same at every position.</p>
+<p>An ordered list of numbers is a <strong>vector</strong>. Let’s write the weights in one column, <span class="math inline">\(\vec w\)</span>, and the returns for date <span class="math inline">\(t\)</span> in another, <span class="math inline">\(\vec R_t\)</span>. Each column has <span class="math inline">\(n\)</span> entries, and entry <span class="math inline">\(i\)</span> in both columns refers to stock <span class="math inline">\(i\)</span>.</p>
+<p><span class="math display">\[
+\vec w=\begin{bmatrix}w_1\\ \vdots\\ w_n\end{bmatrix},
+\qquad
+\vec R_t=\begin{bmatrix}R_{1,t}\\ \vdots\\ R_{n,t}\end{bmatrix}.
+\]</span></p>
+<p>The loop multiplied the matched pairs and added the products. We call that sum a <strong>dot product</strong> and write it with a dot between the two vectors. Start with Apple’s return times Apple’s weight, add Microsoft’s return times Microsoft’s weight, and keep going until we’ve included every stock. The answer is one number, the portfolio return on date <span class="math inline">\(t\)</span>.</p>
+<p><span class="math display">\[R_{p,t}=\vec R_t\cdot\vec w
+=R_{1,t}w_1+R_{2,t}w_2+\cdots+R_{n,t}w_n.\]</span></p>
+<p>In Python, <code>.iloc[0]</code> picks the first date’s returns and <code>.to_numpy()</code> gives us the numbers in their current order. Give <code>np.dot</code> the two arrays. It multiplies their entries position by position and adds up the products, just as we did in the loop.</p>
+<div id="7bee048a" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>first_returns <span class="op">=</span> stock_returns.iloc[<span class="dv">0</span>].to_numpy()</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>first_dot_product <span class="op">=</span> np.dot(first_returns, equal_weights)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">100</span> <span class="op">*</span> first_dot_product)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>1.4062451706854286</code></pre>
+</div>
+</div>
+<p>We get 1.4062% again. The products are the ten contributions and the sum is the same one we accumulated in the loop.</p>
+</section>
+</section>
+<section id="comparing-portfolio-allocations" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Comparing Portfolio Allocations</h1>
+<section id="work-out-each-portfolios-return" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="work-out-each-portfolios-return"><span class="header-section-number">4.1</span> Work out each portfolio’s return</h2>
+<p>On January 3, 2018, our equal-weight portfolio earned 1.4062%. How would we have done that same day with a different allocation? Let’s keep the same ten stocks and change just their weights. For the Apple tilt, move five percentage points from Microsoft to Apple. That gives us 15% Apple, 5% Microsoft and 10% in each of the other eight stocks. Apple and Microsoft are the first two stocks in the return table, so we can copy <code>equal_weights</code> and change those two entries.</p>
+<p>We could also build a <strong>price-weighted</strong> portfolio. Think of holding one unit of each of the ten adjusted price series. Each stock’s weight is then its starting price divided by the sum of all ten starting prices. For the January 3 return, we use the January 2 adjusted closes. Microsoft’s adjusted close is $79.47 out of a total of $898.50, so it gets about 8.85% of the weight. In Python, <code>prices[stock_returns.columns]</code> gives us the same ten stocks in the same order as the returns. Select the January 2 row with <code>.iloc[0]</code>, then divide each price by the sum.</p>
+<p>Every allocation uses the same ten stock returns in <code>first_returns</code>. Give <code>np.dot</code> that same vector each time and change the weight vector. That gives us three portfolio returns. Pass their names and the returns in percent to <code>plt.bar</code> so each allocation gets one bar. <code>plt.bar_label</code> writes the return above each bar.</p>
+<div id="90b1446a" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>apple_tilt <span class="op">=</span> equal_weights.copy()</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>apple_tilt[<span class="dv">0</span>] <span class="op">=</span> <span class="fl">0.15</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>apple_tilt[<span class="dv">1</span>] <span class="op">=</span> <span class="fl">0.05</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>starting_prices <span class="op">=</span> prices[stock_returns.columns].iloc[<span class="dv">0</span>].to_numpy()</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>price_weights <span class="op">=</span> starting_prices <span class="op">/</span> starting_prices.<span class="bu">sum</span>()</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>allocation_names <span class="op">=</span> [<span class="st">'Equal weight'</span>, <span class="st">'Apple tilt'</span>, <span class="st">'Price-weighted'</span>]</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>separate_returns <span class="op">=</span> np.array([</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    np.dot(first_returns, equal_weights),</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    np.dot(first_returns, apple_tilt),</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    np.dot(first_returns, price_weights),</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="fl">6.4</span>, <span class="fl">3.2</span>))</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>bars <span class="op">=</span> plt.bar(allocation_names, <span class="dv">100</span> <span class="op">*</span> separate_returns)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>plt.bar_label(bars, fmt<span class="op">=</span><span class="st">'</span><span class="sc">%.4f%%</span><span class="st">'</span>, padding<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>plt.margins(y<span class="op">=</span><span class="fl">0.15</span>)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Portfolio return (%)'</span>)</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture1_Notes_files/figure-html/cell-9-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Portfolio returns on January 3, 2018, calculated with three dot products."><img src="Lecture1_Notes_files/figure-html/cell-9-output-1.png" width="553" height="278" alt="Portfolio returns on January 3, 2018, calculated with three dot products." class="figure-img"></a></p>
+<figcaption>Portfolio returns on January 3, 2018, calculated with three dot products.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The Apple tilt earned 1.3821%, just below the equal-weight portfolio. Microsoft gained more than Apple that day, so moving some of its weight to Apple reduced the return. The price-weighted portfolio earned 1.2778%. Nvidia gained about 6.58% that day, and its starting price gave it about half a percent of the weight in that portfolio, compared with 10% in the equal-weight portfolio.</p>
+</section>
+<section id="how-do-we-do-all-three-dot-products-at-once" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="how-do-we-do-all-three-dot-products-at-once"><span class="header-section-number">4.2</span> How do we do all three dot products at once?</h2>
+<p>Notice what we just did. We took three dot products against the same ten stock returns. The weights changed each time. Wouldn’t it be nice if we could do all three at once? It turns out we can. <strong>Matrix multiplication batches dot products.</strong></p>
+<p>A <strong>matrix</strong> arranges numbers in rows and columns. We write its shape with the number of rows first. To multiply two matrices, take a row from the first and a column from the second. Multiply the matching entries and add the products, just as we did with the weight and return vectors.</p>
+<p>Look at the highlighted row and column below. The first entry of the row, <span class="math inline">\(a\)</span>, meets the first entry of the column, <span class="math inline">\(f\)</span>. The second pair is <span class="math inline">\(b\)</span> and <span class="math inline">\(h\)</span>. Add those two products and write <span class="math inline">\(af+bh\)</span> in row 1, column 2. Where would the answer go if we kept the same row and used the first column?</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/row-column.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="The highlighted first row and second column give the highlighted entry (af+bh) in the product."><img src="figures/row-column.png" class="img-fluid figure-img" style="width:96.0%" alt="The highlighted first row and second column give the highlighted entry (af+bh) in the product."></a></p>
+<figcaption>The highlighted first row and second column give the highlighted entry (af+bh) in the product.</figcaption>
+</figure>
+</div>
+<p>Every pairing gives one entry of the result. If <span class="math inline">\(A\)</span> has <span class="math inline">\(m\)</span> rows and <span class="math inline">\(B\)</span> has <span class="math inline">\(p\)</span> columns, we have <span class="math inline">\(m\)</span> rows and <span class="math inline">\(p\)</span> columns of answers. The row we take from <span class="math inline">\(A\)</span> and the column we take from <span class="math inline">\(B\)</span> must have the same number of entries, <span class="math inline">\(n\)</span>, so every entry has a partner. In the product <span class="math inline">\(C=AB\)</span>, row <span class="math inline">\(i\)</span> and column <span class="math inline">\(j\)</span> give</p>
+<p><span class="math display">\[C_{ij}=\sum_{k=1}^n A_{ik}B_{kj}.\]</span></p>
+<p>The index <span class="math inline">\(k\)</span> moves through the two lists one position at a time. In the highlighted example there are two positions, giving <span class="math inline">\(af+bh\)</span>.</p>
+</section>
+<section id="batch-the-january-3-returns" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="batch-the-january-3-returns"><span class="header-section-number">4.3</span> Batch the January 3 returns</h2>
+<p>Now put our ten January 3 stock returns across one row, <span class="math inline">\(\mathbf r\)</span>. Stack the three weight vectors in columns to make <span class="math inline">\(W\)</span>. We have ten stocks across the return row and the same ten stocks down each weight column, in the same order. The single return row meets three weight columns, so the result has one row and three columns.</p>
+<p><span class="math display">\[
+\underbrace{\mathbf r}_{1\times10}\;
+\underbrace{W}_{10\times3}
+=
+\underbrace{\begin{bmatrix}
+R_{\text{equal}} &amp; R_{\text{Apple tilt}} &amp; R_{\text{price-weighted}}
+\end{bmatrix}}_{1\times3}.
+\]</span></p>
+<p>Take the second column, just as we did in the diagram. This time it’s the weights for the Apple tilt. The first two products are <span class="math inline">\((-0.0174)\times0.15\)</span> for Apple and <span class="math inline">\(0.4654\times0.05\)</span> for Microsoft, in percentage points. Add the other eight stock contributions to get 1.3821%, the second bar. Match the same row with the first and third weight columns to get the other two bars.</p>
+<p>In Python, <code>.reshape(1, n)</code> arranges the stock returns in one row, <code>np.column_stack</code> puts each weight vector into its own column, and <code>@</code> multiplies the two matrices. Use <code>[0]</code> to read the only row of the output and pass those three returns to the same bar chart. Compare the two sets of returns in the order of the bars.</p>
+<div id="ad252690" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>return_row <span class="op">=</span> first_returns.reshape(<span class="dv">1</span>, n)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> np.column_stack((equal_weights, apple_tilt, price_weights))</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>batched_returns <span class="op">=</span> return_row <span class="op">@</span> weights</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Separate dot products (%):'</span>, (<span class="dv">100</span> <span class="op">*</span> separate_returns).<span class="bu">round</span>(<span class="dv">4</span>))</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Matrix product (%):       '</span>, (<span class="dv">100</span> <span class="op">*</span> batched_returns[<span class="dv">0</span>]).<span class="bu">round</span>(<span class="dv">4</span>))</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="fl">6.4</span>, <span class="fl">3.2</span>))</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>bars <span class="op">=</span> plt.bar(allocation_names, <span class="dv">100</span> <span class="op">*</span> batched_returns[<span class="dv">0</span>])</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>plt.bar_label(bars, fmt<span class="op">=</span><span class="st">'</span><span class="sc">%.4f%%</span><span class="st">'</span>, padding<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>plt.margins(y<span class="op">=</span><span class="fl">0.15</span>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Portfolio return (%)'</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Separate dot products (%): [1.4062 1.3821 1.2778]
+Matrix product (%):        [1.4062 1.3821 1.2778]</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="Lecture1_Notes_files/figure-html/cell-10-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Portfolio returns on January 3, 2018, calculated with one matrix multiplication."><img src="Lecture1_Notes_files/figure-html/cell-10-output-2.png" width="553" height="278" alt="Portfolio returns on January 3, 2018, calculated with one matrix multiplication." class="figure-img"></a></p>
+<figcaption>Portfolio returns on January 3, 2018, calculated with one matrix multiplication.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The printed returns agree, and the bars have the same heights. Add a fourth allocation and we get a fourth weight column, a fourth dot product and a fourth bar. Before calculating it, pick the two inputs that will produce the new bar.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Advanced: A dot product is a special case of matrix multiplication">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Advanced: A dot product is a special case of matrix multiplication
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Take two column vectors <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>, each with <span class="math inline">\(n\)</span> entries. A column vector is an <span class="math inline">\(n\times1\)</span> matrix. The <strong>transpose</strong> swaps rows and columns, so <span class="math inline">\(x^\prime\)</span> is a <span class="math inline">\(1\times n\)</span> row. We can also write <span class="math inline">\(x^\top\)</span> and use <code>.T</code> in NumPy.</p>
+<p>The product <span class="math inline">\(x^\prime y\)</span> has just one row and one column. Its only entry is the sum we already know from the dot product.</p>
+<p><span class="math display">\[
+\underbrace{x^\prime}_{1\times n}\underbrace{y}_{n\times1}
+=\begin{bmatrix}\displaystyle\sum_{k=1}^n x_k y_k\end{bmatrix},
+\qquad x\cdot y=\sum_{k=1}^n x_k y_k.
+\]</span></p>
+<p>For example, transpose the January 3 return column <span class="math inline">\(\vec R_t\)</span> and multiply by the Apple-tilt weight column alone. The one entry gives the return in the second bar.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="portfolio-mean-and-volatility" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Portfolio Mean and Volatility</h1>
+<section id="read-the-return-history" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="read-the-return-history"><span class="header-section-number">5.1</span> Read the return history</h2>
+<p>We now know how the three allocations did on January 3. What did the equal-weight portfolio earn on an average day, and how much did its return vary? To answer those questions, we need its return history. Take the equal weights as a single column and multiply all 1,508 rows of stock returns by that column. This describes a portfolio restored to equal weights at the start of each day, before trading costs. We take the resulting return column with <code>[:, 0]</code> and attach the original dates to it.</p>
+<div id="ca354949" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> equal_weights.reshape(n, <span class="dv">1</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>daily_portfolio <span class="op">=</span> stock_returns.to_numpy() <span class="op">@</span> w</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>portfolio_returns <span class="op">=</span> pd.Series(daily_portfolio[:, <span class="dv">0</span>], index<span class="op">=</span>stock_returns.index)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">100</span> <span class="op">*</span> portfolio_returns.mean())</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">100</span> <span class="op">*</span> portfolio_returns.std())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0.1206412702828502
+1.7989868164974732</code></pre>
+</div>
+</div>
+<p>The historical mean adds the daily returns and divides by the number of dates. Here it gives 0.1206% per trading day. To measure how far the returns tend to be from that mean, we start with the difference between each day’s return and the mean. We square the differences so a day far below the mean counts as much as a day equally far above it. The <strong>sample variance</strong> adds the squares and divides by <span class="math inline">\(T-1\)</span>, where <span class="math inline">\(T\)</span> is the number of returns. This denominator accounts for estimating the mean from the same data. The square root gives the <strong>standard deviation</strong>, back in the units of the return. For returns we call it <strong>volatility</strong>. The portfolio’s daily volatility is 1.799%. Apple’s daily volatility over these dates is 1.995%.</p>
+</section>
+<section id="average-first-then-apply-the-weights" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="average-first-then-apply-the-weights"><span class="header-section-number">5.2</span> Average first, then apply the weights</h2>
+<p>If we’re comparing several allocations, do we have to calculate the whole return history for each one just to get its mean? Look at Apple’s contribution. On every date it is one tenth of Apple’s return, so its average contribution is one tenth of its average return, about <span class="math inline">\(0.0123\)</span> percentage points per day. The same reasoning works for the other nine stocks. We can average the stocks once and apply a different set of weights for each allocation we want to check.</p>
+<p>Before a day begins, the stock returns <span class="math inline">\(\vec R\)</span> are uncertain. The <strong>expected return</strong>, <span class="math inline">\(\mathbb E[R_i]\)</span>, is an average over possible outcomes weighted by their probabilities. We estimate it with the stock’s sample mean, <span class="math inline">\(\bar R_i=\frac{1}{T}\sum_{t=1}^T R_{i,t}\)</span>. Each historical date gets the same weight in this estimate. For the portfolio’s expected return, the same weighted sum gives</p>
+<p><span class="math display">\[
+\mathbb E[R_p]=\vec w\cdot\mathbb E[\vec R]
+=\sum_{i=1}^n w_i\,\mathbb E[R_i].
+\]</span></p>
+<p>We can use the same dot product as on January 3. This time match each stock’s weight with its average return. <code>stock_returns.mean()</code> gives one average per stock column, and <code>np.dot</code> multiplies the matching entries and adds them. Both routes give 0.1206% per day.</p>
+<div id="79b18790" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>mean_returns <span class="op">=</span> stock_returns.mean().to_numpy()</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>portfolio_mean <span class="op">=</span> np.dot(equal_weights, mean_returns)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">100</span> <span class="op">*</span> portfolio_mean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0.1206412702828502</code></pre>
+</div>
+</div>
+</section>
+<section id="how-do-the-stocks-move-together" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="how-do-the-stocks-move-together"><span class="header-section-number">5.3</span> How do the stocks move together?</h2>
+<p>Can we work out portfolio volatility from the stocks in the same way? Imagine holding two stocks in equal weights. If both are a percentage point above their own means, the portfolio is a percentage point above its mean. If one is a point above and the other is a point below, their contributions cancel. The individual deviations are just as large in both cases. What changes is how they add up in the portfolio. To work out its volatility, we need to know how often and by how much the stocks move together.</p>
+<p>Start with the difference between each stock’s return and its mean, as we did for variance. Now take two stocks on the same date and multiply their deviations. The product is positive when both are above their means or both are below. Opposite-signed deviations give a negative product. <strong>Covariance</strong> combines those products across the dates. We estimate it for stocks <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> with</p>
+<p><span class="math display">\[
+\widehat{\operatorname{Cov}}(R_i,R_j)
+=\frac{1}{T-1}\sum_{t=1}^{T}(R_{i,t}-\bar R_i)(R_{j,t}-\bar R_j).
+\]</span></p>
+<p>The hat denotes the estimate from this sample. When <span class="math inline">\(i=j\)</span> the two deviations are the same and their product is a square. This gives the sample variance. Dividing covariance by both standard deviations gives <strong>correlation</strong>, a unitless measure of linear co-movement on a scale from <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>.</p>
+<p>With ten stocks, we want to look up the covariance for any pair. We already have an order for the stocks in the weight column. Use that order for both the rows and columns of a matrix <span class="math inline">\(\boldsymbol\Sigma\)</span> (capital sigma). Then we can find, for example, the covariance of Apple with Microsoft in Apple’s row and Microsoft’s column. The diagonal pairs each stock with itself, giving the stock variances. The matrix is symmetric because reversing the order of the two stocks leaves the product of their deviations unchanged.</p>
+<p><span class="math display">\[
+\boldsymbol\Sigma=
+\begin{bmatrix}
+\operatorname{Var}(R_1)&amp;\operatorname{Cov}(R_1,R_2)&amp;\cdots&amp;\operatorname{Cov}(R_1,R_n)\\
+\operatorname{Cov}(R_2,R_1)&amp;\operatorname{Var}(R_2)&amp;\cdots&amp;\operatorname{Cov}(R_2,R_n)\\
+\vdots&amp;\vdots&amp;\ddots&amp;\vdots\\
+\operatorname{Cov}(R_n,R_1)&amp;\operatorname{Cov}(R_n,R_2)&amp;\cdots&amp;\operatorname{Var}(R_n)
+\end{bmatrix}.
+\]</span></p>
+<p>Here’s the upper-left corner of the sample covariance matrix. <code>stock_returns.cov()</code> calculates it, and <code>.iloc[:3, :3]</code> shows the first three rows and columns. The <span class="math inline">\(0.000284\)</span> in the Apple row and Microsoft column is their sample covariance, in decimal-return units squared. We can find Apple’s variance in the same row, where Apple meets itself.</p>
+<div id="f080a100" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>stock_covariances <span class="op">=</span> stock_returns.cov()</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>stock_covariances.iloc[:<span class="dv">3</span>, :<span class="dv">3</span>].<span class="bu">round</span>(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">AAPL</th>
+<th data-quarto-table-cell-role="th">MSFT</th>
+<th data-quarto-table-cell-role="th">NVDA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">AAPL</th>
+<td>0.000398</td>
+<td>0.000284</td>
+<td>0.000412</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">MSFT</th>
+<td>0.000284</td>
+<td>0.000360</td>
+<td>0.000427</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">NVDA</th>
+<td>0.000412</td>
+<td>0.000427</td>
+<td>0.001047</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="from-the-covariance-matrix-to-portfolio-volatility" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="from-the-covariance-matrix-to-portfolio-volatility"><span class="header-section-number">5.4</span> From the covariance matrix to portfolio volatility</h2>
+<p>To get a portfolio mean, we needed one weight for each stock’s average return. For portfolio variance we need a weight for each <em>pair</em> of stocks in the covariance matrix. If we put very little in Microsoft, its co-movement with Apple can have only a small effect on the portfolio, even if we hold a lot of Apple. The weight for the pair is <span class="math inline">\(w_iw_j\)</span>, the product of the two stocks’ weights.</p>
+<p>Portfolio variance adds up every entry of the covariance matrix, each multiplied by the weights of its row stock and its column stock. We’ll take that formula as given. Instead of deriving it, we’ll check it against the return history we already have.</p>
+<p><span class="math display">\[
+\sigma_p^2=
+\sum_{i=1}^n\sum_{j=1}^n w_iw_j\operatorname{Cov}(R_i,R_j)
+=\vec w^{\,\prime}\boldsymbol\Sigma\vec w,
+\qquad
+\sigma_p=\sqrt{\vec w^{\,\prime}\boldsymbol\Sigma\vec w}.
+\]</span></p>
+<p>You can read <span class="math inline">\(\vec w^{\,\prime}\boldsymbol\Sigma\vec w\)</span> from the middle out. On the right, <code>Sigma @ w</code> applies the column stock’s weight to each covariance. The result has one entry per row stock. On the left, <code>w.T</code> turns the weights into a row and applies the other weight. The product has shape <span class="math inline">\(1\times1\)</span>. Take its only entry and use <code>np.sqrt</code> to get back to return units. We can check it against the standard deviation of the daily portfolio returns.</p>
+<div id="dfdcf9ba" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>Sigma <span class="op">=</span> stock_covariances.to_numpy()</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>variance <span class="op">=</span> (w.T <span class="op">@</span> Sigma <span class="op">@</span> w)[<span class="dv">0</span>, <span class="dv">0</span>]</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">100</span> <span class="op">*</span> np.sqrt(variance))</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">100</span> <span class="op">*</span> portfolio_returns.std())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>1.7989868164974732
+1.7989868164974732</code></pre>
+</div>
+</div>
+<p>Both routes give the same volatility because they use the same dates and weights. For long positions, positive cross terms reinforce portfolio fluctuations. Small or negative co-movements create room for diversification. Now think back to the price-weighted allocation. It earned less than the equal-weight portfolio on January 3. What would you need to compare the two allocations over the sample? Try using the January 2 price weights as fixed weights in the mean and volatility calculations. The stock means and covariance matrix are already in the right order for the new weight column.</p>
+</section>
+</section>
+<section id="summary" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Summary</h1>
+<p>A simple return compares the change in a price to its starting value. A portfolio return adds up those changes, weighted by where you put the money. One portfolio return is a dot product. Put each allocation in a column and a single matrix multiplication gives one return for every allocation.</p>
+<p>A mean and a volatility summarize that return history. You can obtain the mean using the weighted stock averages. To obtain volatility from the individual stocks, you also need their co-movements. The covariance matrix stores them in the same order as the weights. Once you can trace an output entry back to the row and column that produced it, you can read both calculations.</p>
+<p>Covariance lets us describe how two series move together. In Lecture 2 we’ll ask a related question about Apple and the market. If the market rises by 1%, how much would we expect Apple to move? We’ll use the return pairs to fit a rule, then use a dot product to get a fitted return from that rule.</p>
+</section>
+<section id="sources-and-further-reading" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Sources and Further Reading</h1>
+<p>The price snapshot is <code>stock_prices_daily.csv</code>, the frozen RSM338 course price panel. The source provider, download timestamp and original adjustment settings for these saved series are unavailable. The stock observations are third-party data. See Kevin Mott’s <em>Linear Algebra for Quantitative Finance</em> for more on batching dot products.</p>
+<div class="chapter-nav">
+<p><span class="disabled"></span></p>
+<p><a href="../../20271_RSM338/Notes/Lecture2_Notes.html" class="next">Lecture 2: Introduction to Machine Learning</a></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+(() => {
+  const title = document.querySelector("#title-block-header");
+  const toc = document.querySelector("#TOC > ul");
+  const pdf = document.querySelector("#TOC .quarto-alternate-formats a");
+
+  if (title && toc && pdf) {
+    const tools = document.createElement("div");
+    tools.className = "note-tools";
+
+    const contents = document.createElement("details");
+    contents.className = "note-contents";
+    const summary = document.createElement("summary");
+    summary.textContent = "Contents";
+    const links = document.createElement("ul");
+    for (const section of toc.querySelectorAll(":scope > li > a")) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = section.getAttribute("href");
+      link.textContent = section.textContent;
+      item.append(link);
+      links.append(item);
+    }
+    links.addEventListener("click", (event) => {
+      if (event.target.closest("a")) contents.open = false;
+    });
+    contents.append(summary, links);
+
+    const pdfLink = document.createElement("a");
+    pdfLink.className = "note-pdf";
+    pdfLink.href = pdf.getAttribute("href");
+    pdfLink.textContent = "pdf";
+    pdfLink.setAttribute("aria-label", "Open the pdf version");
+    tools.append(contents, pdfLink);
+    title.append(tools);
+    pdf.closest(".quarto-alternate-formats").hidden = true;
+  }
+
+  for (const table of document.querySelectorAll("main.content table.table")) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "note-table";
+    table.before(wrapper);
+    wrapper.append(table);
+  }
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rsm338\.kevinpmott\.com");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Original public teaching materials © 2026 Kevin Mott, licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> unless otherwise noted. <a href="../../license.html">Licensing details</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
