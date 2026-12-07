@@ -3,45 +3,48 @@
 > [!info] 本讲概要
 >
 > **内容概要**：Logistic 回归、广义线性模型、非线性回归
-> **对应教材**：Weisberg Sections 12.1, 12.2, 11.1, 11.2, 11.3
+>
+> **对应教材**：Weisberg Sections 12.1、12.2、11.1、11.2、11.3；广义线性模型为选学内容。
 
 | 章节 | 核心问题 |
 | :--- | :--- |
-| 一、Logistic 回归 | 成功次数或类别型因变量如何与自变量建立回归模型 |
-| 二、广义线性模型（不要求） | 正态、二项与 Poisson 等分布如何纳入同一个回归框架 |
-| 三、非线性回归 | 均值函数对参数非线性时，如何估计参数并作统计推断 |
+| 一、Logistic 回归 | 计数或类别型因变量怎样与自变量建立回归模型，参数如何估计与检验 |
+| 二、广义线性模型 | 正态、二项与 Poisson 等分布怎样纳入同一个回归框架 |
+| 三、非线性回归 | 均值函数对参数非线性时，怎样估计参数并作统计推断 |
 
 ---
 
 ## 一、Logistic 回归
 
-### 1. 模型设定
+### 1. 二项因变量与 logit 连接
 
-设因变量 $Y$ 表示某事件成功的次数，其取值为非负整数。刻画这类计数结果的常见分布是**二项分布**（*binomial distribution*）。记试验次数为 $m$，每次试验的成功概率为 $\theta$，则 $Y\sim\operatorname{Bin}(m,\theta)$ 的概率质量函数为
+设因变量 $Y$ 表示某事件在 $m$ 次独立试验中成功的次数，其取值为非负整数。**二项分布**（*binomial distribution*）是刻画这类计数结果的常用分布。记每次试验的成功概率为 $\theta$，则 $Y\sim\operatorname{Bin}(m,\theta)$ 的概率质量函数为
 
 $$
 P(Y=j)=\binom{m}{j}\theta^{j}(1-\theta)^{m-j},\qquad 0\le j\le m,
 $$
 
-其期望与方差分别为 $\mathbb{E}(Y)=m\theta$ 和 $\operatorname{Var}(Y)=m\theta(1-\theta)$。当 $m=1$ 时，它退化为成功概率为 $\theta$ 的 **Bernoulli 分布**（*Bernoulli distribution*）；反之，$\operatorname{Bin}(m,\theta)$ 可以看作 $m$ 个独立同分布的 $\operatorname{Bernoulli}(\theta)$ 随机变量之和。
+其期望与方差分别为 $\mathbb{E}(Y)=m\theta$ 与 $\operatorname{Var}(Y)=m\theta(1-\theta)$。当 $m=1$ 时它退化为**伯努利分布**（*Bernoulli distribution*）；反过来，$\operatorname{Bin}(m,\theta)$ 可看成 $m$ 个独立同分布的 $\operatorname{Bernoulli}(\theta)$ 随机变量之和。
 
-设样本为 $(x_{11},\dots,x_{1p};y_1),\dots,(x_{n1},\dots,x_{np};y_n)$；记 $x_i=(x_{i1},\dots,x_{ip})^{\top}$，并假设各条观测相互独立。二项回归模型写为
+设样本为 $(x_{11},\dots,x_{1p};y_1),\dots,(x_{n1},\dots,x_{np};y_n)$，记 $x_i=(x_{i1},\dots,x_{ip})^{\top}$，并假设各条观测相互独立。二项回归模型写为
 
 $$
 \begin{aligned}
 y_i&\sim\operatorname{Bin}\{m_i,\theta^{*}(x_i)\},\\
 \theta^{*}(x_i)&=K\left(\beta_0^{*}+\sum_{j=1}^{p}x_{ij}\beta_j^{*}\right),
-\qquad i=1,\dots,n,
+\qquad i=1,\dots,n .
 \end{aligned}
 \tag{1}
 $$
 
-其中 $m_i$ 已知，$\beta_0^{*},\dots,\beta_p^{*}$ 为待估参数。模型 (1) 中，$\beta_0^{*}+\sum_{j=1}^{p}x_{ij}\beta_j^{*}$ 称为**线性预测子**（*linear predictor*），$K(\cdot)$ 称为**核均值函数**（*kernel mean function*），其逆函数 $K^{-1}(\cdot)$ 称为**连接函数**（*link function*）。若记 $z_i=(1,x_{i1},\dots,x_{ip})^{\top}$、$\beta^{*}=(\beta_0^{*},\beta_1^{*},\dots,\beta_p^{*})^{\top}$，则线性预测子可简写为 $z_i^{\top}\beta^{*}$。
+其中 $m_i$ 由试验设计给定，$\beta_0^{*},\dots,\beta_p^{*}$ 为待估参数。$m_i$ 只缩放均值与方差，即 $\mathbb{E}(y_i)=m_i\theta^{*}(x_i)$、$\operatorname{Var}(y_i)=m_i\theta^{*}(x_i)\{1-\theta^{*}(x_i)\}$，并不改变单次试验的成功概率 $\theta^{*}(x_i)$。相应地，第 $i$ 条观测对参数的信息量为 $w_i=m_i\theta^{*}(x_i)\{1-\theta^{*}(x_i)\}$，它在成功概率接近一半时最大。
 
-将 $K(\cdot)$ 取为 **Logistic 函数**（*logistic function*）
+式 (1) 中 $\beta_0^{*}+\sum_{j=1}^{p}x_{ij}\beta_j^{*}$ 称为**线性预测子**（*linear predictor*），$K(\cdot)$ 称为**核均值函数**（*kernel mean function*），其逆函数 $K^{-1}(\cdot)$ 称为**连接函数**（*link function*）。若记 $z_i=(1,x_{i1},\dots,x_{ip})^{\top}$、$\beta^{*}=(\beta_0^{*},\beta_1^{*},\dots,\beta_p^{*})^{\top}$，则线性预测子可简写为 $z_i^{\top}\beta^{*}$。
+
+线性预测子可以取任意实数，而成功概率必须落在 $(0,1)$ 内，因此不能直接令 $\theta^{*}(x_i)=z_i^{\top}\beta^{*}$。连接函数要完成两者的转换：取为 **Logistic 函数**（*logistic function*）
 
 $$
-S(z)=\frac{e^{z}}{1+e^{z}},
+S(t)=\frac{e^{t}}{1+e^{t}},
 $$
 
 便得到 **Logistic 回归模型**（*logistic regression model*）：
@@ -53,7 +56,7 @@ z_i^{\top}\beta^{*}=\log\frac{\theta^{*}(x_i)}{1-\theta^{*}(x_i)} .
 \tag{2}
 $$
 
-此时连接函数 $S^{-1}(\theta)=\log\{\theta/(1-\theta)\}$ 称为 **logit 函数**（*logit function*），而 $\theta/(1-\theta)$ 称为**成功优势**（*odds of success*）。因此，Logistic 回归并不是直接令成功概率等于线性预测子，而是令成功概率的 logit 等于线性预测子。
+此时连接函数 $S^{-1}(\theta)=\log\{\theta/(1-\theta)\}$ 称为 **logit 函数**（*logit function*），$\theta/(1-\theta)$ 称为成功优势（*odds of success*）。_logit 变换把 $(0,1)$ 映到整个实轴_，于是线性预测子与概率约束可以同时满足。
 
 | 模型要素 | 在 Logistic 回归中的形式 |
 | :--- | :--- |
@@ -61,43 +64,9 @@ $$
 | 线性预测子 | $z_i^{\top}\beta^{*}$ |
 | 连接函数 | $z_i^{\top}\beta^{*}=\log[\theta^{*}(x_i)/\{1-\theta^{*}(x_i)\}]$ |
 
-> [!example] 例：$m_i$ 是什么——杀虫剂毒理实验
->
-> 设 5 个剂量水平 $x_i$，每组投放 $m_i$ 只昆虫，记录死亡数 $y_i$：
->
-> | $i$ | $x_i$ | $m_i$ | $y_i$ | $y_i/m_i$ |
-> | :--- | :--- | :--- | :--- | :--- |
-> | 1 | 1.0 | 20 | 2 | 0.10 |
-> | 2 | 1.5 | 20 | 5 | 0.25 |
-> | 3 | 2.0 | 25 | 12 | 0.48 |
-> | 4 | 2.5 | 25 | 20 | 0.80 |
-> | 5 | 3.0 | 30 | 27 | 0.90 |
->
-> 这里 $n=5$ 条观测，但个体总数 $\sum_i m_i=120$。**$n$ 与 $m_i$ 是两个不同的量**：$n$ 决定自由度（$G^{2}\sim\chi^{2}(n-p-1)$），$\sum_i m_i$ 才是实际试验次数。
->
-> $m_i$ 是**已知常数**，由实验设计确定，不是待估参数。模型说：第 $i$ 组每只昆虫独立地以概率 $\theta^{*}(x_i)$ 死亡，$y_i$ 是 $m_i$ 个 Bernoulli 之和，故 $\mathbb{E}(y_i)=m_i\theta^{*}(x_i)$、$\operatorname{Var}(y_i)=m_i\theta^{*}(x_i)\{1-\theta^{*}(x_i)\}$。
->
-> 取 $\beta_0=-4$、$\beta_1=2$ 代入：
->
-> | $i$ | $z_i^{\top}\beta$ | $\theta^{*}(x_i)$ | $\mu_i=m_i\theta_i$ | $w_i=m_i\theta_i(1-\theta_i)$ |
-> | :--- | :--- | :--- | :--- | :--- |
-> | 1 | $-2$ | 0.119 | 2.38 | 2.10 |
-> | 2 | $-1$ | 0.269 | 5.38 | 3.93 |
-> | 3 | $0$ | 0.500 | 12.50 | 6.25 |
-> | 4 | $1$ | 0.731 | 18.28 | 4.92 |
-> | 5 | $2$ | 0.881 | 26.42 | 3.15 |
->
-> 核心 insight 有三点：
->
-> 1. **$m_i$ 只缩放均值与方差，不改变 $\theta^{*}$**。第 1 组若改成 40 只，期望死亡数翻倍为 4.76，但单只死亡概率仍是 0.119。$\theta^{*}$ 是"每只"的概率，$y_i$ 是"整组"的次数，$m_i$ 是二者的换算因子。
-> 2. **权重 $w_i$ 在 $\theta=0.5$ 附近最大**。第 3 组 $m_3=25$ 并非最大，但因死亡率接近一半，方差最大、对估计 $\beta$ 的信息量最高。IRLS 的 $\widehat W$ 就是这一列。
-> 3. **$m_i$ 不是可约掉的常数**。它同时出现在似然的三处：组合数 $\binom{m_i}{y_i}$、指数 $m_i-y_i$、以及 (3) 式中 $m_i\log\{1+\exp(z_i^{\top}\beta)\}$ 的系数上。饱和模型的 $\hat\theta_i^{s}=y_i/m_i$ 与偏差 (6) 式也都依赖它。
->
-> 两个推论：其一，$m_i\equiv1$ 时退化为 Bernoulli，即二分类 Logistic 回归（见第 5 节），公式一字不改；其二，$G^{2}$ 的 $\chi^{2}$ 近似要求 $m_i$ 较大，若 $m_i\equiv1$ 的稀疏数据，偏差不能直接用作拟合优度检验。同一数据在 R 中写成 `cbind(died, m - died)` 或展开成 120 行 `y ~ x`，系数与标准误相同，但 `df.residual` 分别为 3 与 118。
+### 2. 极大似然估计与迭代重新加权最小二乘
 
-### 2. 参数估计
-
-Logistic 回归采用极大似然估计。设 $\theta(x_i)=S(z_i^{\top}\beta)$，则似然函数为
+设 $\theta(x_i)=S(z_i^{\top}\beta)$，则似然函数为
 
 $$
 L(\beta)=\prod_{i=1}^{n}\binom{m_i}{y_i}\theta(x_i)^{y_i}\{1-\theta(x_i)\}^{m_i-y_i}.
@@ -109,14 +78,14 @@ $$
 \ell(\beta)=\sum_{i=1}^{n}\left[\log\binom{m_i}{y_i}+y_i(z_i^{\top}\beta)-m_i\log\{1+\exp(z_i^{\top}\beta)\}\right].
 $$
 
-组合数项不含 $\beta$，不影响最大化。因此，最大化对数似然等价于最小化
+组合数项不含 $\beta$，不影响最大化。因此最大化对数似然等价于最小化
 
 $$
 f(\beta)=\sum_{i=1}^{n}\left[m_i\log\{1+\exp(z_i^{\top}\beta)\}-y_i(z_i^{\top}\beta)\right].
 \tag{3}
 $$
 
-这个目标函数通常没有最小二乘那样的显式解，需要迭代求解。设在当前估计 $\hat\beta$ 处对 $f$ 作二阶 Taylor 展开：
+由于 $\beta$ 出现在指数函数内部，(3) 没有最小二乘那样的显式解。在当前估计 $\hat\beta$ 处作二阶 Taylor 展开：
 
 $$
 f(\beta)\approx f(\hat\beta)+\{\nabla f(\hat\beta)\}^{\top}(\beta-\hat\beta)
@@ -131,14 +100,7 @@ $$
 \nabla^{2}f(\hat\beta)=\sum_{i=1}^{n}m_i\hat\theta(x_i)\{1-\hat\theta(x_i)\}z_i z_i^{\top}.
 $$
 
-进一步令
-
-$$
-Y=(y_1,\dots,y_n)^{\top},\qquad
-X=\begin{bmatrix}z_1^{\top}\\ \vdots\\ z_n^{\top}\end{bmatrix},
-$$
-
-并记 $\hat\mu_i=m_i\hat\theta(x_i)$、$\hat w_i=m_i\hat\theta(x_i)\{1-\hat\theta(x_i)\}$，以及 $\hat\mu=(\hat\mu_1,\dots,\hat\mu_n)^{\top}$、$\widehat W=\operatorname{diag}(\hat w_1,\dots,\hat w_n)$。这里的 $\hat\mu_i$ 与 $\hat w_i$ 分别是当前估计处二项分布的均值与方差。于是，梯度和 Hessian 矩阵可以写成
+记 $Y=(y_1,\dots,y_n)^{\top}$，$X$ 以 $z_i^{\top}$ 为第 $i$ 行；再记 $\hat\mu_i=m_i\hat\theta(x_i)$、$\hat w_i=m_i\hat\theta(x_i)\{1-\hat\theta(x_i)\}$，以及 $\hat\mu=(\hat\mu_1,\dots,\hat\mu_n)^{\top}$、$\widehat W=\operatorname{diag}(\hat w_1,\dots,\hat w_n)$。这里的 $\hat\mu_i$ 与 $\hat w_i$ 分别是当前估计处二项分布的均值与方差。于是
 
 $$
 \nabla f(\hat\beta)=-X^{\top}(Y-\hat\mu),
@@ -146,33 +108,40 @@ $$
 \nabla^{2}f(\hat\beta)=X^{\top}\widehat W X .
 $$
 
-把二阶近似式对 $\beta$ 求最小，得到下一点
+把二阶近似对 $\beta$ 求最小，得到下一点
 
 $$
 \hat\beta'=\hat\beta+(X^{\top}\widehat W X)^{-1}X^{\top}(Y-\hat\mu).
 \tag{4}
 $$
 
-由此形成**迭代重新加权最小二乘法**（*iteratively reweighted least squares*, IRLS）。所谓“重新加权”，就是每一轮都用当前的 $\hat\theta(x_i)$ 重新计算权重 $\hat w_i$，再解一次加权最小二乘形式的更新问题。
+为说明式 (4) 为什么叫**迭代重新加权最小二乘**（*iteratively reweighted least squares*, IRLS），定义工作响应 $\tilde Y=X\hat\beta+\widehat W^{-1}(Y-\hat\mu)$。最小二乘问题
+
+$$
+\min_{\beta}\ (\tilde Y-X\beta)^{\top}\widehat W(\tilde Y-X\beta)
+$$
+
+的一阶条件为 $X^{\top}\widehat W X(\beta-\hat\beta)=X^{\top}(Y-\hat\mu)$，其解正是 (4)。因此每一轮都在当前估计处重算均值、方差权重与工作响应，再解一次加权最小二乘。
 
 1. 取初值 $\hat\beta^{(0)}$，计算 $f(\hat\beta^{(0)})$。
 2. 对 $j=0,\dots,J-1$，先计算 $\hat\theta_i^{(j)}=S(z_i^{\top}\hat\beta^{(j)})$，再计算 $\hat\mu_i^{(j)}=m_i\hat\theta_i^{(j)}$ 与 $\hat w_i^{(j)}=m_i\hat\theta_i^{(j)}(1-\hat\theta_i^{(j)})$，最后按 (4) 式更新为 $\hat\beta^{(j+1)}$。
 3. 计算 $f(\hat\beta^{(j+1)})$；若 $\lvert f(\hat\beta^{(j+1)})-f(\hat\beta^{(j)})\rvert$ 小于预设的收敛标准 $\epsilon>0$，则停止循环，否则继续迭代。
 
-可以证明 $f(\beta)$ 是凸函数，讲义据此说明 IRLS 收敛到全局最优解。也就是说，Logistic 回归的计算核心不是直接套线性回归公式，而是反复更新均值、方差权重和系数估计。
+可以证明 $f(\beta)$ 是凸函数，因此 IRLS 收敛到全局最优解。也就是说，Logistic 回归的计算核心不是套用线性回归的闭式解，而是反复更新二项均值、方差权重与工作响应。
 
 ### 3. 统计推断
 
-在真实参数 $\beta^{*}$ 附近作同样的二阶展开。记 $\mu_i^{*}=m_i\theta^{*}(x_i)$、$w_i^{*}=m_i\theta^{*}(x_i)\{1-\theta^{*}(x_i)\}$，以及 $W^{*}=\operatorname{diag}(w_1^{*},\dots,w_n^{*})$。若 IRLS 收敛到接近 $\beta^{*}$ 的解 $\hat\beta$，则
+在真实参数 $\beta^{*}$ 附近作同样的二阶展开。记 $\mu_i^{*}=m_i\theta^{*}(x_i)$、$w_i^{*}=m_i\theta^{*}(x_i)\{1-\theta^{*}(x_i)\}$，以及 $W^{*}=\operatorname{diag}(w_1^{*},\dots,w_n^{*})$。若 IRLS 收敛到接近 $\beta^{*}$ 的解 $\hat\beta$（大样本下可以证明成立），则
 
 $$
 \hat\beta\approx\beta^{*}+(X^{\top}W^{*}X)^{-1}X^{\top}(Y-\mu^{*}).
 $$
 
-由于 $\mathbb{E}(Y-\mu^{*})=0$，因此 $\hat\beta$ 是**渐近无偏**的。又因不同观测相互独立，且 $\operatorname{Var}(y_i-\mu_i^{*})=w_i^{*}$，所以
+由于 $\mathbb{E}(Y-\mu^{*})=0$，因此 $\hat\beta$ 是**渐近无偏**的。又因不同观测相互独立且 $\operatorname{Var}(y_i-\mu_i^{*})=w_i^{*}$，即 $\operatorname{Cov}(Y-\mu^{*})=W^{*}$，所以
 
 $$
-\operatorname{Cov}(\hat\beta)\approx(X^{\top}W^{*}X)^{-1}.
+\operatorname{Cov}(\hat\beta)\approx(X^{\top}W^{*}X)^{-1}X^{\top}W^{*}X(X^{\top}W^{*}X)^{-1}
+=(X^{\top}W^{*}X)^{-1}.
 $$
 
 实际计算时用 $\widehat W$ 替代 $W^{*}$，得到协方差矩阵的估计
@@ -182,7 +151,7 @@ $$
 \tag{5}
 $$
 
-若 $c_{jj}$ 表示 $(X^{\top}\widehat W X)^{-1}$ 的第 $j+1$ 个对角元（$0\le j\le p$），则 $\hat\beta_j$ 的标准误为 $\operatorname{se}(\hat\beta_j)=\sqrt{c_{jj}}$。据此可以构造近似置信区间与检验的近似拒绝域，其形式与线性回归中的统计推断相似。
+若 $c_{jj}$ 表示 $(X^{\top}\widehat W X)^{-1}$ 的第 $j+1$ 个对角元（$0\le j\le p$），则 $\hat\beta_j$ 的标准误为 $\operatorname{se}(\hat\beta_j)=\sqrt{c_{jj}}$，据此可以构造近似置信区间与检验的近似拒绝域，其形式与线性回归中的推断相似。
 
 Logistic 回归也可以包含分类自变量。设模型含一个连续变量 $X$ 和一个有 $L$ 个类别的分类变量 $F$，全模型写为 $Y\sim X+F+X:F$。对 $F$ 引入虚拟变量 $U_2,\dots,U_L$ 后，线性预测子为
 
@@ -191,13 +160,11 @@ $$
 +\sum_{j=2}^{L}\beta_{1j}u_{ij}x_i .
 $$
 
-前一组类别项允许不同类别具有不同截距，后一组交互项允许不同类别具有不同斜率；这与第四讲线性回归中的虚拟变量和交互项解释一致，只是它们现在作用于 logit 尺度。
+前一组类别项允许不同类别具有不同截距，后一组交互项允许不同类别具有不同斜率；这与第四讲线性回归中的解释一致，只是它们现在作用于 logit 尺度。
 
-### 4. 偏差
+### 4. 偏差与拟合优度
 
-设 Logistic 回归得到估计量 $\hat\beta$ 与成功概率 $\hat\theta(x_i)$，则第 $i$ 条观测的拟合成功次数为 $\hat y_i=m_i\hat\theta(x_i)$，相应的对数似然记为 $\hat\ell=\ell(\hat\beta)$。作为对照，**饱和模型**（*saturated model*）允许每条观测都有独立的成功概率，其第 $i$ 条观测的成功概率估计为 $\hat\theta_i^{s}=y_i/m_i$，对数似然记为 $\ell^{s}$。
-
-两个模型的似然比检验统计量为
+设 Logistic 回归得到估计量 $\hat\beta$ 与成功概率 $\hat\theta(x_i)$，则第 $i$ 条观测的拟合成功次数为 $\hat y_i=m_i\hat\theta(x_i)$。作为对照，**饱和模型**（*saturated model*）允许每条观测拥有独立的成功概率，其第 $i$ 条观测的成功概率估计为 $\hat\theta_i^{s}=y_i/m_i$。两个模型的似然比检验统计量为
 
 $$
 G^{2}=2(\ell^{s}-\hat\ell)
@@ -206,11 +173,11 @@ G^{2}=2(\ell^{s}-\hat\ell)
 \tag{6}
 $$
 
-$G^{2}$ 称为 Logistic 回归的**偏差**（*deviance*）。它比较当前模型与饱和模型的拟合优劣，$G^{2}$ 越小，表明当前模型拟合得越好。可以证明，当 $n$ 充分大时，$G^{2}$ 近似服从 $\chi^{2}(n-p-1)$ 分布。
+$G^{2}$ 称为 Logistic 回归的**偏差**（*deviance*），它比较当前模型与饱和模型的拟合优劣，$G^{2}$ 越小表明拟合越好。饱和模型有 $n$ 个自由概率，当前模型有 $p+1$ 个系数，故自由度之差为 $n-p-1$；当 $n$ 充分大时，$G^{2}$ 近似服从 $\chi^{2}(n-p-1)$ 分布。
 
-> [!example] 例：Blowdown Data（Weisberg §12.2）
+> [!example] 例：Blowdown Data
 >
-> 配套程序 `chapter12.R` 使用 `glm` 拟合二项回归。第一段代码把成功次数与失败次数组成两列因变量，以 `log(d)` 为自变量；第二段代码在 `Blowdown` 数据的 `balsam fir` 子集中拟合含 `log(d)`、`s` 及其交互项的模型。
+> 配套程序 `chapter12.R` 先用 `glm` 拟合二项回归，再计算偏差与残差自由度。
 >
 > ```r
 > g1 <- glm(cbind(died, m - died) ~ log(d),
@@ -219,14 +186,12 @@ $G^{2}$ 称为 Logistic 回归的**偏差**（*deviance*）。它比较当前模
 >           subset = spp == "balsam fir")
 > c(dev = deviance(g2), df = df.residual(g2))
 > ```
->
-> 其中 `family = binomial` 指定二项分布，`deviance(g2)` 给出模型偏差，`df.residual(g2)` 给出相应的残差自由度。
 
-### 5. 分类问题
+### 5. 二分类与多分类
 
-若所有样本都有 $m_i=1$，则 $y_i$ 服从 Bernoulli 分布，只能取 $0$ 或 $1$。把 $Y=0$ 与 $Y=1$ 看作两个类别，Logistic 回归便对应**二分类**（*binary classification*）问题，例如根据病人的临床症状判断是否感染疾病，或根据网络银行操作的特征判断其是否为诈骗行为。
+若所有样本都有 $m_i=1$，则 $y_i$ 服从伯努利分布，只能取 $0$ 或 $1$。把 $Y=0$ 与 $Y=1$ 看作两个类别，Logistic 回归便对应**二分类**（*binary classification*）问题，例如根据临床症状判断是否感染疾病，或根据网络银行操作特征判断是否为诈骗。
 
-Logistic 回归还可以推广到类别数超过 $2$ 的情形。设 $Y$ 有 $d$ 个类别，编号为 $\{1,\dots,d\}$；记第 $k$ 类的概率为 $\theta^{*(k)}(x_i)$。以第 $1$ 类为基准类，模型设定为
+类别数超过 $2$ 时，设 $Y$ 有 $d$ 个类别，编号为 $\{1,\dots,d\}$，第 $k$ 类的概率记为 $\theta^{*(k)}(x_i)$。以第 $1$ 类为基准类，模型设定为
 
 $$
 \begin{aligned}
@@ -234,31 +199,29 @@ P(y_i=k)&=\theta^{*(k)}(x_i),\qquad k=1,\dots,d,\\
 \theta^{*(1)}(x_i)&=\frac{1}{1+\sum_{\ell=2}^{d}\exp\{z_i^{\top}\beta^{*(\ell)}\}},\\
 \theta^{*(k)}(x_i)&=\frac{\exp\{z_i^{\top}\beta^{*(k)}\}}
 {1+\sum_{\ell=2}^{d}\exp\{z_i^{\top}\beta^{*(\ell)}\}},
-\qquad k=2,\dots,d,
+\qquad k=2,\dots,d .
 \end{aligned}
 \tag{7}
 $$
 
-其中 $\beta^{*(\ell)}=(\beta_0^{*(\ell)},\beta_1^{*(\ell)},\dots,\beta_p^{*(\ell)})^{\top}$，$\ell=2,\dots,d$ 为待估参数。每个非基准类各有一组系数，而分母共同保证 $d$ 个类别概率之和为 $1$。因此，$y_i$ 可以看作试验次数为 $1$、成功概率向量为 $\{\theta^{*(1)}(x_i),\dots,\theta^{*(d)}(x_i)\}$ 的**多项分布**（*multinomial distribution*）观测，参数估计只需最大化相应的多项分布似然函数。
+其中 $\beta^{*(\ell)}=(\beta_0^{*(\ell)},\beta_1^{*(\ell)},\dots,\beta_p^{*(\ell)})^{\top}$，$\ell=2,\dots,d$ 为待估参数。基准类的系数固定为零，否则所有系数同时加上同一向量不会改变概率，参数无法识别；因此只需估计 $d-1$ 组系数，共同的分母保证概率之和为 $1$。此时 $y_i$ 可看作试验次数为 $1$、成功概率向量为 $\{\theta^{*(1)}(x_i),\dots,\theta^{*(d)}(x_i)\}$ 的**多项分布**（*multinomial distribution*）观测，参数估计只需最大化相应的多项分布似然函数。
 
-> [!warning] 注意
->
-> 讲义第 6 页在“$Y$ 有 $d$ 个类别”之后将类别编号写为 $\{1,\dots,d-1\}$，但后续公式使用 $k=1,\dots,d$。由类别总数与概率公式可知，编号应为 $\{1,\dots,d\}$。
+至此，二项回归、二分类与多分类共用同一个基本思路：由线性预测子刻画自变量的作用，再通过概率变换得到各类别或成功事件的概率；差别只在因变量取值的个数与似然的写法。
 
-至此，二项回归、二分类与多分类共用同一个基本思想：先用线性预测子刻画自变量的作用，再通过合适的概率变换得到各类别或成功事件的概率。
+## 二、广义线性模型
 
-## 二、广义线性模型（不要求）
+前节固定了二项分布与 logit 连接。广义线性模型把这两处选择拆开，先看因变量的分布能写成什么统一形式，再看均值如何与线性预测子相接。
 
 ### 1. 指数分布类
 
-Logistic 回归属于一类更一般的回归模型。设因变量 $Y$ 的分布属于**指数分布类**（*exponential class*），其概率密度函数或概率质量函数具有以下形式：
+设因变量 $Y$ 的分布属于**指数分布类**（*exponential class*），其概率密度函数或概率质量函数具有形式
 
 $$
 f(y;\eta,\phi)=\exp\left\{\frac{y\eta-b(\eta)}{a(\phi)}+h(y,\phi)\right\},
 \tag{8}
 $$
 
-其中 $\eta$ 与 $\phi$ 为参数，$b(\eta)$ 与 $a(\phi)$ 为相应参数的函数。由这一形式可以计算
+其中 $\eta$ 与 $\phi$ 为参数，$b(\eta)$ 与 $a(\phi)$ 为相应参数的函数。由密度积分为 $1$ 对 $\eta$ 求导，可以得到
 
 $$
 \mathbb{E}(Y)=b'(\eta),
@@ -266,7 +229,7 @@ $$
 \operatorname{Var}(Y)=a(\phi)b''(\eta).
 $$
 
-正态分布、二项分布、多项分布、Poisson 分布、指数分布与 Gamma 分布等都可以写成这种形式。讲义给出的三个例子如下。
+正态分布、二项分布、多项分布、Poisson 分布、指数分布与 Gamma 分布等都可以写成这种形式。三个常用分布的取法如下。
 
 | 分布 | 参数与函数取法 | $h(y,\phi)$ |
 | :--- | :--- | :--- |
@@ -274,20 +237,16 @@ $$
 | $Y\sim\operatorname{Bin}(m,\theta)$，$m$ 已知 | $\eta=\log\{\theta/(1-\theta)\}$，$\phi=1$，$b(\eta)=m\log(1+e^{\eta})$，$a(\phi)=1$ | $\log\binom{m}{y}$ |
 | $Y\sim\operatorname{Po}(\lambda)$ | $\eta=\log\lambda$，$\phi=1$，$b(\eta)=e^{\eta}$，$a(\phi)=1$ | $-\log(y!)$ |
 
-> [!warning] 注意
->
-> 讲义第 7 页 Poisson 例的最后一行将 $h(y,\phi)$ 印为 $\log(y!)$，但同一页上一行的展开式为 $\exp\{-\lambda+y\log\lambda-\log(y!)\}$。两相对照，应有 $h(y,\phi)=-\log(y!)$。
+### 2. 连接函数与典则连接
 
-### 2. 模型定义与典则连接
-
-设有数据 $(x_1,y_1),\dots,(x_n,y_n)$，其中各 $y_i$ 来自指数分布类中的某个分布，且所有观测共享同一个 $\phi$。记 $z_i=(1,x_{i1},\dots,x_{ip})^{\top}$，并假设参数 $\eta_i$ 与自变量通过均值满足
+设有数据 $(x_1,y_1),\dots,(x_n,y_n)$，各 $y_i$ 来自指数分布类中的某个分布且共享同一个 $\phi$。记 $z_i=(1,x_{i1},\dots,x_{ip})^{\top}$，假设参数 $\eta_i$ 与自变量通过均值满足
 
 $$
 \mathbb{E}(y_i)=b'(\eta_i)=g^{-1}(z_i^{\top}\beta^{*}).
 \tag{9}
 $$
 
-函数 $g(\cdot)$ 称为**连接函数**，这一回归模型称为**广义线性模型**（*generalized linear model*, GLM）。若某种 $g(\cdot)$ 进一步使得 $\eta_i=z_i^{\top}\beta^{*}$，则称其为**典则连接函数**（*canonical link*）。也就是说，广义线性模型把“因变量的分布”和“均值的变换”分开设定，再用线性预测子把二者接合起来。
+函数 $g(\cdot)$ 称为连接函数，这一回归模型称为**广义线性模型**（*generalized linear model*, GLM）。若某种 $g(\cdot)$ 进一步使 $\eta_i=z_i^{\top}\beta^{*}$，则称其为**典则连接函数**（*canonical link*）。
 
 | 因变量分布 | 典则连接的逆函数 | 得到的回归模型 |
 | :--- | :--- | :--- |
@@ -299,11 +258,15 @@ $$
 
 > [!tip] 要点
 >
-> 线性回归、Logistic 回归与 Poisson 回归在 GLM 框架中的差别，可以分别归因于因变量分布与连接函数的选择；三者都保留线性预测子 $z_i^{\top}\beta^{*}$。
+> 线性回归、Logistic 回归与 Poisson 回归在广义线性模型中的差别，可以分别归因于因变量分布与连接函数的选择；三者都保留线性预测子 $z_i^{\top}\beta^{*}$。
+
+也就是说，广义线性模型把分布与均值变换分开设定，再用线性预测子接合两者；上一节的 Logistic 回归是其中取二项分布与 logit 连接的特例。
 
 ## 三、非线性回归
 
-### 1. 非线性模型
+前两节保留了线性预测子，只是改变了因变量分布或均值的变换。非线性回归改为让均值函数本身以非线性方式依赖参数。
+
+### 1. 非线性均值模型
 
 设自变量为 $x_i=(x_{i1},\dots,x_{ip})^{\top}$，因变量为 $y_i$，$i=1,\dots,n$。**非线性回归模型**（*nonlinear regression model*）写为
 
@@ -314,17 +277,11 @@ e_1,\dots,e_n\overset{\mathrm{i.i.d.}}{\sim}N(0,\sigma_{*}^{2}),
 \tag{10}
 $$
 
-其中均值函数 $m(x;\theta^{*})$ 是 $x$ 的非线性函数，$\theta^{*}=(\theta_1^{*},\dots,\theta_k^{*})^{\top}$ 为 $k$ 维参数。例如
-
-$$
-m(x;\theta^{*})=\theta_1^{*}+\theta_2^{*}\{1-\exp(-\theta_3^{*}x)\}
-$$
-
-含一个自变量与三个参数。这里的“非线性”是指均值函数不再具有线性回归中“设计矩阵乘参数向量”的形式。
+其中均值函数 $m(x;\theta^{*})$ 是 $x$ 的非线性函数，$\theta^{*}=(\theta_1^{*},\dots,\theta_k^{*})^{\top}$ 为 $k$ 维参数。例如 $m(x;\theta^{*})=\theta_1^{*}+\theta_2^{*}\{1-\exp(-\theta_3^{*}x)\}$ 含一个自变量与三个参数。这里的“非线性”指均值函数不再具有设计矩阵乘参数向量的形式，误差项仍保持正态且独立同分布。
 
 ### 2. 参数估计与 Gauss–Newton 法
 
-在正态误差假设下，极大似然估计可以转化为最小二乘问题：
+在正态误差假设下，极大似然估计转化为最小二乘问题：
 
 $$
 \min_{\theta}f(\theta)
@@ -332,7 +289,7 @@ $$
 \tag{11}
 $$
 
-与线性回归不同，(11) 通常没有显式解。设在当前估计 $\hat\theta$ 处对均值函数作一阶 Taylor 展开：
+与线性回归不同，(11) 通常没有显式解。在当前估计 $\hat\theta$ 处对均值函数作一阶 Taylor 展开：
 
 $$
 m(x_i;\theta)\approx m(x_i;\hat\theta)
@@ -341,19 +298,13 @@ m(x_i;\theta)\approx m(x_i;\hat\theta)
 u_i(\hat\theta)=\frac{\partial m(x_i;\hat\theta)}{\partial\theta}\in\mathbb{R}^{k}.
 $$
 
-令 $\hat e_i=y_i-m(x_i;\hat\theta)$，称为**工作残差**（*working residual*），则目标函数近似为
-
-$$
-f(\theta)\approx\sum_{i=1}^{n}\{\hat e_i-u_i(\hat\theta)^{\top}(\theta-\hat\theta)\}^{2}.
-$$
-
-进一步记 $\hat e=(\hat e_1,\dots,\hat e_n)^{\top}\in\mathbb{R}^{n}$，并以 $u_i(\hat\theta)^{\top}$ 为第 $i$ 行构造 $U(\hat\theta)\in\mathbb{R}^{n\times k}$，就有
+令 $\hat e_i=y_i-m(x_i;\hat\theta)$，称为**工作残差**（*working residual*）；再记 $\hat e=(\hat e_1,\dots,\hat e_n)^{\top}$，并以 $u_i(\hat\theta)^{\top}$ 为第 $i$ 行构造 $U(\hat\theta)\in\mathbb{R}^{n\times k}$，则目标函数近似为
 
 $$
 f(\theta)\approx\lVert\hat e-U(\hat\theta)(\theta-\hat\theta)\rVert^{2}.
 $$
 
-右端是一个关于 $\theta-\hat\theta$ 的普通最小二乘问题，其最小值点给出 **Gauss–Newton 更新**（*Gauss–Newton method*）：
+右端是关于 $\theta-\hat\theta$ 的普通最小二乘问题，其解给出 **Gauss–Newton 更新**（*Gauss–Newton method*）：
 
 $$
 \hat\theta'=\hat\theta+
@@ -361,11 +312,13 @@ $$
 \tag{12}
 $$
 
+式 (12) 可以看成在 $\hat\theta$ 处用 $U^{\top}U$ 代替完整 Hessian 的 Newton 步：$f$ 的 Hessian 为 $2U^{\top}U-2\sum_i\hat e_i\,\partial^{2}m(x_i;\hat\theta)/\partial\theta\partial\theta^{\top}$，Gauss–Newton 法略去含残差的第二项。因此在残差较小或均值函数接近线性时，这一步才近似 Newton 步，也正因如此它只能在当前参数附近局部有效。
+
 1. 取初值 $\hat\theta^{(0)}$，计算 $f(\hat\theta^{(0)})$。
 2. 对 $j=0,\dots,J-1$，计算梯度 $u_i(\hat\theta^{(j)})$ 与工作残差 $\hat e_i^{(j)}=y_i-m(x_i;\hat\theta^{(j)})$，再按 (12) 式更新为 $\hat\theta^{(j+1)}$。
 3. 计算 $f(\hat\theta^{(j+1)})$；若 $\lvert f(\hat\theta^{(j+1)})-f(\hat\theta^{(j)})\rvert$ 小于预设的收敛标准 $\epsilon>0$，则停止循环，否则继续迭代。
 
-这一算法有两个需要注意的问题。其一，梯度 $u_i(\hat\theta^{(j)})$ 在某些问题中难以计算，可能需要较复杂的数值方法；其二，初始值的选取较为重要，选取不当容易陷入局部最优。因此，非线性回归的计算核心是把当前参数附近的均值函数局部线性化，再反复求解最小二乘问题，但迭代结果仍依赖梯度计算与初值。
+这一算法有两个需要注意的问题。其一，梯度 $u_i(\hat\theta^{(j)})$ 在某些问题中难以计算，可能需要较复杂的数值方法；其二，初始值的选取较为重要，选取不当容易陷入局部最优。因此，非线性回归的计算核心是把当前参数附近的均值函数局部线性化，再反复求解最小二乘更新。
 
 ### 3. 统计推断
 
@@ -375,14 +328,14 @@ $$
 f(\theta)\approx\lVert e-U(\theta^{*})(\theta-\theta^{*})\rVert^{2},
 $$
 
-其中 $e=(e_1,\dots,e_n)^{\top}$。若 Gauss–Newton 法收敛到近似最小值点 $\hat\theta$，且 $\hat\theta$ 充分接近 $\theta^{*}$，则
+其中 $e=(e_1,\dots,e_n)^{\top}$。若 Gauss–Newton 法收敛到近似最小值点 $\hat\theta$，且 $\hat\theta$ 充分接近 $\theta^{*}$（大样本下成立），则
 
 $$
 \hat\theta\approx\theta^{*}+
 \{U(\theta^{*})^{\top}U(\theta^{*})\}^{-1}U(\theta^{*})^{\top}e .
 $$
 
-于是 $\hat\theta$ 的近似分布为
+由于 $\mathbb{E}(e)=0$、$\operatorname{Cov}(e)=\sigma_{*}^{2}I$，于是 $\hat\theta$ 的近似分布为
 
 $$
 N\left(\theta^{*},\sigma_{*}^{2}\{U(\theta^{*})^{\top}U(\theta^{*})\}^{-1}\right).
@@ -395,11 +348,11 @@ $$
 =\hat\sigma^{2}\{U(\hat\theta)^{\top}U(\hat\theta)\}^{-1}.
 $$
 
-若 $c_{jj}$ 表示 $\{U(\hat\theta)^{\top}U(\hat\theta)\}^{-1}$ 的第 $j$ 个对角元，则 $\hat\theta_j$ 的标准误为 $\operatorname{se}(\hat\theta_j)=\hat\sigma\sqrt{c_{jj}}$。由此可以进一步构造近似置信区间与检验的近似拒绝域，其形式同样与线性回归中的推断相似。
+若 $c_{jj}$ 表示 $\{U(\hat\theta)^{\top}U(\hat\theta)\}^{-1}$ 的第 $j$ 个对角元，则 $\hat\theta_j$ 的标准误为 $\operatorname{se}(\hat\theta_j)=\hat\sigma\sqrt{c_{jj}}$，由此可以构造近似置信区间与检验的近似拒绝域。
 
-> [!example] 例：Turkey Data（Weisberg §11.3）
+> [!example] 例：Turkey Data
 >
-> 配套程序 `chapter11.R` 使用 `nls` 拟合非线性最小二乘模型。以下代码对应均值函数 $\theta_1+\theta_2\{1-\exp(-\theta_3A)\}$，`start` 给出三个参数的初始值。
+> 配套程序 `chapter11.R` 使用 `nls` 拟合均值函数 $\theta_1+\theta_2\{1-\exp(-\theta_3A)\}$，`start` 给出三个参数的初始值。
 >
 > ```r
 > n1 <- nls(Gain ~ th1 + th2 * (1 - exp(-th3 * A)),
@@ -408,7 +361,9 @@ $$
 > summary(n1)
 > ```
 >
-> 程序随后用 `model.matrix(~ as.factor(S) - 1, turkey)` 构造组别指示变量，并比较几种设定：所有组共用三个参数；各组分别拥有三个参数；各组共用截距但其余参数不同；各组共用截距与渐近参数、仅速率参数不同。这些模型均通过 `weights = m` 实施加权拟合，体现了同一非线性均值函数与分类变量、权重设定的组合方式。
+> 程序随后用 `model.matrix(~ as.factor(S) - 1, turkey)` 构造组别指示变量，比较各组共用参数、各组独立参数、共用截距等设定，并用 `weights = m` 实施加权拟合。
+
+至此，Logistic 回归与非线性回归都落到同一类局部迭代上：前者在概率尺度上更新均值与方差权重，后者在均值函数上作局部线性化，再用最小二乘求解更新；差别来自目标函数对参数非线性方式的不同。
 
 ---
 
@@ -421,4 +376,4 @@ $$
 | 广义线性模型 | 指数分布类、连接函数、典则连接 | 分布与均值变换分开设定，线性回归、Logistic 回归和 Poisson 回归由此统一 |
 | 非线性回归 | 非线性均值函数、Gauss–Newton 法 | 在当前参数处局部线性化，再反复求解最小二乘更新 |
 
-**贯穿全讲的一条线索**：线性预测子仍然是自变量进入模型的基本方式，但均值与误差结构不再局限于正态线性回归。Logistic 回归用 logit 连接二项分布，广义线性模型把这一结构推广到指数分布类，非线性回归则进一步允许均值函数以非线性方式依赖参数，并用局部线性化完成估计与推断。
+**贯穿全讲的一条线索**：线性预测子仍然是自变量进入模型的基本方式，但均值与误差结构不再局限于正态线性回归；Logistic 回归用 logit 连接二项分布，广义线性模型把这一结构推广到指数分布类，非线性回归则允许均值函数本身非线性地依赖参数。
